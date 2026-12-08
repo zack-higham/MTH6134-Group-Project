@@ -82,3 +82,8 @@ Members: Yousuf, Liha, Vish, Liri, Zack
 |---|---|---|---|
 | 26/11/2026 | Zack | Poisson GLMM for goals scored with a random opponent effect (`lme4::glmer`, AGQ): random-effect variance and boundary LRT v the 06b GLM (p = 0.14), computed from the marginal likelihood by numerical integration because `lme4`'s AGQ log-likelihood is on a different scale to `glm()`; rate ratios v 06b and 09d (away RR 0.50 in all three); 8–0 sensitivity (variance goes to 0); predicted opponent effects; residual checks | `code/11b_goals_opponent_glmm.R`, `outputs/goals_glmm_*`, `notes/decision-notes.md` |
 | 26/11/2026 | Zack | Workspace upkeep for weeks 9–11: added the 22/11 row for Vish's 09c and 05c work (from the commit history, for Vish to check); wrote up 09a, 11b and the week 9–11 check in decision notes; updated README (scripts, `lme4` note, progress), outputs README and project status (now the final submission plan); ran all 27 scripts from a fresh session and recorded the two outputs that don't match (05c, 05d grouped) | `notes/`, `README.md`, `outputs/README.md` |
+
+## Week 12+ - Final Writeup and Models 
+| Date | Member | Work done | Files |
+|---|---|---|---|
+| 08/12/2026 | Vish | Compiled a first draft of the final project on Overleaf, including choosing the most useful R outputs that can be used as figures.
