@@ -1,0 +1,2 @@
+"players","teams","team_variance","team_sd","sd_lower_95","sd_upper_95","singular","logLik_glm","logLik_glmm","lrt","p_boundary","aic_glm","aic_glmm"
+620,24,0,0,0,0.455811771191687,TRUE,-269.634916641295,-269.634916641299,0,1,547.26983328259,549.269833282598

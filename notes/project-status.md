@@ -1,16 +1,19 @@
 # MTH6134 Group Project — Final Submission Plan and Status
 
-*Plan dated 26/11/2026 (week 10). Grouped residuals updated 19/12/2026. From now on we work towards the final
+*Plan dated 26/11/2026 (week 10). Grouped residuals and 11a updated 19/12/2026. From now on we work towards the final
 submission, not the weekly lab topics. Deadline: **23:59, Wed 6 January 2027**
 (QM+). Lecturer workspace check: **week 11**.*
 
-## 0. Where we are (26/11)
+## 0. Where we are (26/11 plan with the 19/12 injury update)
 
 - **Done since 23/11:** `09a` ordinal model (Zack), `11b` opponent GLMM
   (Zack), `09d` paired goals (Liri, 23/11). All 27 numbered scripts run from a
   fresh session with `source("run_all.R")` (checked 26/11, R 4.3.3).
+- **19/12 update.** [11a injury GLMM](decision-notes.md#injury-team-glmm)
+  completed for Liri’s Week 11 task. All 28 numbered scripts passed in a
+  fresh R 4.6.1 session.
 - **Still open for the 26/11 analysis deadline:** `06a` and `09b` (Liha, no
-  commits since 26/10), `11a` (Liri).
+  commits since 26/10).
 - **Output mismatches found on 26/11** (details in decision-notes, 26/11):
   `05c`'s committed `win_influence_comparison.csv` is out of date (Vish);
   `05d_grouped` [resolved on 19/12](decision-notes.md#grouped-residuals).
@@ -50,7 +53,7 @@ ordinal / contingency-table / matched-pairs models.
 | Results | ORs: prev_injuries 1.67 (1.40–2.00), training_load 1.38 (1.11–1.71), age 1.11 (1.05–1.18) per year; position and minutes not associated (`08a`: no position effect once prev injuries allowed for) | Done |
 | Fit and diagnostics | `05b` grouped GoF (1/23 cells \|r\| > 2); `05a` player residuals, Cook's ≤ 0.025, binned residual plot (2/24 bins outside ±2 SE, no pattern); `06d`/`08d` table models agree with numeric terms | Done |
 | Club variation | `04d` fixed team effect not needed (LRT p = 0.59); `05d_grouped` Grantwick the only team outside ±2 (standardised deviance residual 3.15) | Done, checked 19/12 |
-| **GLMM** | `11a`: `lme4::glmer(injured ~ age + training_load + prev_injuries + (1 | team))`; random-effect variance, LRT v the GLM (boundary: halve the p-value), whether ORs change, Grantwick's predicted effect. **Note from 11b:** compare log-likelihoods on the same scale (use Laplace, `nAGQ = 1`, or check; `lme4`'s AGQ logLik isn't comparable with `glm()` for Poisson) | **To do — Liri** |
+| **GLMM** | [11a](decision-notes.md#injury-team-glmm) estimated zero club variance (LRT 0, boundary p = 1). Odds ratios were unchanged to three decimals. Grantwick had 12 injuries against 6.24 expected, with a predicted club odds multiplier of 1.00. Keep the 04b GLM. | Done 19/12 — Liri |
 
 ### Q2. Is Ashford's home advantage driven by scoring more, conceding less, or both — and how does it depend on opponent strength?
 *Ashford's 46 matches. Responses: `goals_scored` and `goals_conceded` (counts).*
@@ -111,7 +114,7 @@ the family; diagnostics with comment; interpretation in context with CIs.
 
 | By | What | Status (26/11) |
 |---|---|---|
-| **Thu 26/11** | Remaining analyses committed: `09a` (Zack), `06a` + `09b` (Liha), `09d` (Liri), `11a` (Liri), `11b` (Zack, optional). Everyone checks their own who-did-what rows | 09a, 09d, 11b done; 06a, 09b, 11a open |
+| **Thu 26/11** | Remaining analyses committed: `09a` (Zack), `06a` + `09b` (Liha), `09d` (Liri), `11a` (Liri), `11b` (Zack, optional). Everyone checks their own who-did-what rows | 09a, 09d, 11b done by 26/11. 06a, 09b, 11a open then. 11a completed 19/12. |
 | **Week 11 check** | All analysis committed and noted; the three questions logged in decision-notes; `run_all.R` passes from a fresh session | `run_all.R` passes (27 scripts) |
 | **Week 12** | Group meeting: confirm questions and writers; final figures/tables saved to `outputs/report_*`; `group_report.Rmd` skeleton knitting | |
 | **Fri 18/12** | Full draft of the group report; draft Contribution Summary circulated for every member to check their own entry | |
@@ -127,7 +130,7 @@ the family; diagnostics with comment; interpretation in context with CIs.
   check**. The brief says to raise problems early, and the Contribution
   Summary must reflect what actually happened. Also: fix the date on her
   week 4 row; check her 05b row.
-- **Liri:** `11a` (injury GLMM). Grantwick check resolved 19/12. Optional
+- **Liri:** `11a` and the Grantwick check completed 19/12. Optional
   rename of `05d_grouped_diagnostics.R` → `05f`.
 - **Vish:** re-run `05c` and commit `win_influence_comparison.csv`; check his
   22/11 who-did-what row (added by Zack); add a 09c decision-notes entry.
@@ -159,8 +162,8 @@ Practical points only:
 - Every script starts with `source("code/00_load_data.R")` (`players`,
   `matches`, `result` ordered L < D < W). Base R plus tidyverse (`01b`, `04b`),
   `MASS`, `nnet`, `survival`, and `lme4` (`11a`, `11b`; install once).
-- Scripts in the repo as of 26/11 (27 numbered): `00`–`08d` plus `05a`, `08a`,
-  `09a`, `09c`, `09d`, `11b`. Old `Week4 and Week5.R` is in `code/drafts/`.
+- The 28 numbered scripts as of 19/12 include both `11a` and `11b`.
+  Old `Week4 and Week5.R` is in `code/drafts/`.
 - Rules unchanged: own scripts only, commit under your own account, never delete
   code, log decisions with dates, add a who-did-what row for every task.
   Restart R and `source("run_all.R")` before the week 11 check and before submission.

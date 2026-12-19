@@ -1256,3 +1256,51 @@ observed. The two residual types were independently recalculated for all
 PDF with the repository CSVs reproduced all 126 result entries and all
 five plots. The checks cover the grouped correction and V3, with no
 changes to other members’ scripts or outputs.
+
+<a id="injury-team-glmm"></a>
+### 19/12/2026 — Week 11 injury model with a random club intercept (11a)
+
+**Decision.** Keep the `04b` logistic model for Q1. Adding a random club
+intercept left the estimated odds ratios unchanged to three decimal places
+and raised AIC from 547.27 to 549.27. The simpler model describes the
+association with each player characteristic just as well in these data.
+
+| Increase, holding the other predictors fixed | GLM odds ratio (95% CI) | GLMM odds ratio (95% CI) |
+|---|---:|---:|
+| One year of age | 1.111 (1.050–1.177) | 1.111 (1.050–1.177) |
+| One training-load level | 1.377 (1.111–1.714) | 1.377 (1.111–1.714) |
+| One previous injury | 1.667 (1.396–1.997) | 1.667 (1.396–1.997) |
+
+Both models use all 620 players and profile-likelihood intervals. The GLMM
+compares players within a club. It allows teammates to share an unobserved
+shift in log odds, using one variance parameter across 24 clubs. This
+complements the 23 club indicators tested in `04d` (p = 0.588).
+
+**Variance check.** With the Laplace fit (`nAGQ = 1`, as in V3), the two
+log-likelihoods were both −269.635. The optimiser converged at zero club
+variance, which explains the singular-fit message. Variance cannot be
+negative. The usual boundary approximation puts half the null probability
+at zero and half on a chi-squared distribution with one degree of freedom.
+For a positive statistic we halve the usual upper-tail probability. Here the
+statistic is zero to numerical precision, so the tail including zero gives
+p = 1. The approximate 95% profile interval for the **club standard
+deviation** is 0 to 0.456 on the log-odds scale. Some club variation remains
+plausible.
+
+**Grantwick FC.** Of 27 players, 12 were injured. Summing the fitted player
+risks gives 6.24 expected injuries, the largest observed excess in the
+[club comparison](../outputs/injury_glmm_team_fit.png). The earlier
+[3.15 residual](#grouped-residuals) compares Grantwick with a single
+league-wide rate. The new comparison adjusts for player characteristics.
+One large gap can occur even when the model finds little evidence of
+clustering across the league. At the zero variance estimate, every club's
+predicted intercept shift is zero, including Grantwick's (odds multiplier
+1.00). Retain all clubs.
+
+**Reproducibility.** From the project root with `lme4` installed, run
+`source("code/11a_injury_team_glmm.R")`. Codex tested the standalone script
+with an empty outputs folder and ran `source("run_all.R")` separately in a
+fresh R 4.6.1 session. All 28 scripts passed. The three CSVs and plot were
+identical across runs. A separate nine-point quadrature fit gave the same
+zero variance and odds ratios to three decimal places. The variance and
+boundary test agree with Working V3.

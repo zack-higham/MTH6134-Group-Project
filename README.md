@@ -56,6 +56,7 @@ All code is base R, except `01b_explore_matches.R` and `04b_injury_model_selecti
 | `09a_result_ordinal.R` | 9 | Proportional-odds model for result (L < D < W): selection, cumulative ORs, proportional-odds checks, fitted probabilities (Zack) |
 | `09c_win_conditional_logistic.R` | 9 | Conditional logistic regression for win, opponent as stratum (Vish) |
 | `09d_goals_paired.R` | 9 | Home v away goals within opponent pairs, 8–0 sensitivity and Bradley–Terry decision (Liri) |
+| `11a_injury_team_glmm.R` | 11 | Injury risk with a random club intercept, comparison with the 04b logistic model and observed versus expected injuries by club (Liri) |
 | `11b_goals_opponent_glmm.R` | 11 | Poisson GLMM for goals scored with a random opponent effect; boundary LRT v the GLM; comparison with 06b and 09d (Zack) |
 | `drafts/` | 2 | Superseded drafts, kept but not run |
 | `run_all.R` (project root) | — | Runs all scripts in order and reports failures |
@@ -69,5 +70,5 @@ All code is base R, except `01b_explore_matches.R` and `04b_injury_model_selecti
 - [x] Week 8 — Contingency tables I (06d, 06e, 08a, 08d)
 - [ ] Week 9 — Ordinal (proportional-odds) and matched-pairs models: 09a, 09c, 09d done; 09b (McNemar, square table) still open
 - [ ] Week 10 — Specialised models: censored minutes model (`10b`) proposed to drop, as minutes isn't one of the three proposed questions (group to confirm and log)
-- [ ] Week 11 — GLMMs: 11b done; 11a (injury, random team effect) still open
+- [x] Week 11 — GLMMs for injury by club (11a) and goals by opponent (11b)
 - [ ] Week 12 — Confirm the three questions and plan the report (proposed plan in `notes/project-status.md`)

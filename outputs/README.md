@@ -242,6 +242,14 @@ Every file below is recreated by running `source("run_all.R")` from a fresh R se
 
 ## Week 11 — GLMMs
 
+**`11a_injury_team_glmm.R`** (Liri)
+| File | Contents |
+|---|---|
+| `injury_glmm_random_effect_test.csv` | Club variance, SD with 95% profile interval, singularity check, log-likelihoods, boundary test and AIC |
+| `injury_glmm_odds_ratios.csv` | Adjusted odds ratios and 95% profile intervals for age, training load and previous injuries in the GLM and GLMM |
+| `injury_glmm_team_effects.csv` | Players, observed and fitted injury counts under both models, predicted club intercept shifts and odds multipliers |
+| `injury_glmm_team_fit.png` | Observed versus expected injury counts by club under the 04b player model, ordered by the difference |
+
 **`11b_goals_opponent_glmm.R`** (Zack)
 | File | Contents |
 |---|---|
