@@ -3,10 +3,11 @@
 #   1. Restart R (Session > Restart R) with the .Rproj open.
 #   2. source("run_all.R")
 # Each script runs in its own environment, so one script can't silently rely on
-# objects left over from another. A failing script is reported, not fatal.
+# objects left over from another. Report all failures before returning a failing exit status.
 
 # Only the numbered scripts (00_..., 01a_..., 04e_...). Other files in code/,
 # such as rough drafts, are kept but not run.
+dir.create("outputs", showWarnings = FALSE)
 scripts <- sort(list.files("code", pattern = "^[0-9].*\\.R$", full.names = TRUE))
 
 results <- data.frame(script = basename(scripts), status = "", message = "",
@@ -34,5 +35,6 @@ for (i in seq_along(scripts)) {
 cat("\n==== Summary ====\n")
 print(results, right = FALSE)
 if (any(results$status == "FAILED")) {
-  cat("\nSome scripts failed: fix them before the lecturer check.\n")
+  stop("Failed scripts: ", paste(results$script[results$status == "FAILED"],
+                                  collapse = ", "), call. = FALSE)
 }

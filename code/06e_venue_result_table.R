@@ -237,7 +237,7 @@ c(cells = length(fit3), expected_below_5 = sum(fit3 < 5),
 rvr_out <- cbind(d_rvr[, c("rank_band", "home_away", "result_u")],
                  observed = d_rvr$Freq,
                  fitted_final = round(fit3, 2),
-                 std_dev_resid = round(rstandard(m3_final), 2))
+                 std_dev_resid = round(rstandard(m3_final, type = "deviance"), 2))
 names(rvr_out)[3] <- "result"
 rvr_out
 max(abs(rvr_out$std_dev_resid))

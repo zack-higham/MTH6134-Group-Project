@@ -43,14 +43,14 @@ Every file below is recreated by running `source("run_all.R")` from a fresh R se
 | File | Contents |
 |---|---|
 | `lm1_coefficients_annotated.csv` | Coefficients, SEs, t values, p-values and 95% CIs for `minutes_played ~ position + age + training_load + bmi + prev_injuries` (GK baseline), with a written interpretation of each term. Script-generated since 29/10; before that it was saved by hand with DEF as the baseline |
-| `drop1_results.csv` | F-test `drop1` results for the same model. Since 29/10 the script writes this name again; the committed copy is `lm1_drop1_results.csv` (renamed 15/10). To be fixed in the script (Vish) |
+
 | `lm1_residuals.png` | The four residual plots for the same model |
 
 **No longer made by any script** (kept)
 | File | Contents |
 |---|---|
 | `lm1_coefficients.csv` | The same coefficient table without interpretations, saved by `02` before its 29/10 update |
-| `lm1_drop1_results.csv` | The committed drop1 table (see `drop1_results.csv` above) |
+| `lm1_drop1_results.csv` | Term deletion F-tests for the Week 2 minutes model. |
 | `lm1_residuals_vs_fitted.png` | Residuals vs fitted for the linear model, saved by hand from Vish's original week 2 file *(renamed from `Plot of lm1 (mins played = pos + age + training+ bmi + prev_injuries).png`)* |
 
 ## Week 3 — GLMs
@@ -130,7 +130,7 @@ Every file below is recreated by running `source("run_all.R")` from a fresh R se
 |---|---|
 | `win_diagnostics.png` | The four standard residual plots for the win model |
 | `win_cooks.png` | Cook's distance for each match |
-| `win_influence_comparison.csv` | Odds ratios and 95% CIs with and without match 27 (the largest Cook's distance). The code now gives profile-likelihood CIs (08/11); the committed copy still has the older Wald CIs until `05c` is re-run |
+| `win_influence_comparison.csv` | Profile-likelihood intervals for the full model, without match 27 and without match 8. |
 
 **`05d_grouped_diagnostics.R`** (Liri)
 | File | Contents |
@@ -218,13 +218,13 @@ Every file below is recreated by running `source("run_all.R")` from a fresh R se
 | `goals_paired_by_opponent.csv` | Home and away goals for each of the 23 opponent pairs, totals and within-pair differences |
 | `goals_paired_results.csv` | Paired away/home rate ratios with 95% CIs and LRTs, including the 8–0 sensitivity and comparison with 05e/06b |
 | `goals_paired_model_equivalence.csv` | Identical estimates from the opponent-fixed-effect Poisson and conditional-binomial formulations |
-| `goals_paired_fit_checks.csv` | Deviance, residual df, rough GOF p-value, Pearson dispersion and AIC for the paired fits |
-| `goals_paired_home_vs_away.png` | Home goals against away goals within opponent, with the equality line |
+| `goals_paired_fit_checks.csv` | Conditional binomial fit using positive goal totals, approximate deviance test and Pearson dispersion. The two zero totals carry no venue information. |
+| `goals_paired_home_vs_away.png` | Home and away goals joined within opponent, plotted by final rank. |
 
 **`09c_win_conditional_logistic.R`** (Vish)
 | File | Contents |
 |---|---|
-| `win_conditional_logistic.csv` | Conditional logistic (opponent as stratum): away v home OR with 95% CI, LRT and score test |
+| `win_conditional_logistic.csv` | Matched win odds ratio. CI_Lower and CI_Upper are Wald limits. Exact_Lower, Exact_Upper and Exact_p use the 14 discordant pairs. LRT and score tests are asymptotic. |
 
 **`09a_result_ordinal.R`** (Zack)
 | File | Contents |
@@ -232,13 +232,13 @@ Every file below is recreated by running `source("run_all.R")` from a fresh R se
 | `result_ordinal_selection.csv` | Proportional-odds model selection: deviance and AIC for six models, LRT for the interaction |
 | `result_ordinal_lrt.csv` | LRTs for dropping each main effect and adding the interaction |
 | `result_ordinal_odds_ratios.csv` | Final model: estimates, SEs, cumulative odds ratios (better result) with 95% profile CIs |
-| `result_ordinal_po_check.csv` | Proportional odds v multinomial: deviance, AIC, LRT |
+| `result_ordinal_po_check.csv` | Descriptive deviance and AIC for ordinal and nominal models. These are non-nested. |
 | `result_ordinal_cut_slopes.csv` | Separate binary-logit slopes at each cut point v the common polr slope |
 | `result_ordinal_obs_vs_fitted.csv` | Observed v fitted L/D/W counts by venue × rank band |
 | `result_ordinal_leave_one_out.csv` | Away and rank ORs with each match left out in turn |
 | `result_ordinal_predicted_probs.csv` | Fitted P(L), P(D), P(W) home and away at ranks 1, 12, 24 |
 | `result_ordinal_fitted_probs.png` | Fitted P(L/D/W) v opponent rank, home and away, with observed band proportions (report Figure 3) |
-| `result_away_or_comparison.csv` | Away v home OR across 09a, 04e and 09c (report Table 3) |
+| `result_away_or_comparison.csv` | Venue odds ratios with profile intervals for ordinal and binary models and an exact interval for paired wins. |
 
 ## Week 11 — GLMMs
 
@@ -257,3 +257,10 @@ Every file below is recreated by running `source("run_all.R")` from a fresh R se
 | `goals_glmm_rate_ratios.csv` | Away and rank rate ratios with 95% CIs: 06b GLM v GLMM v 09d paired model |
 | `goals_glmm_opponent_effects.csv` | Predicted opponent effects (conditional modes), largest first |
 | `goals_glmm_diagnostics.png` | Pearson residuals v fitted, and Q-Q plot of predicted opponent effects |
+
+## Historical outputs
+
+`lm1_coefficients.csv` and `lm1_residuals_vs_fitted.png` are early versions.
+`supp_goals_influence.png` is a draft graphic. The final report figures
+are generated by the report appendix. These three historical files are
+outside the numbered run.

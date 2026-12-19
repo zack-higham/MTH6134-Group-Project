@@ -32,7 +32,7 @@ coef_summary <- data.frame(
   CI_lower = confint(lm1)[, 1],
   CI_upper = confint(lm1)[, 2],
   Interpretation_Relative_to_GK = c(
-    "Expected baseline minutes for a Goalkeeper (GK) reference category.",
+    "GK with all numeric predictors at zero, outside the observed range.",
     "Defender relative to GK (holding other factors constant).",
     "Midfielder relative to GK (holding other factors constant).",
     "Forward relative to GK (holding other factors constant).",

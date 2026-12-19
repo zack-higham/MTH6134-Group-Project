@@ -1,5 +1,5 @@
 "Term","Estimate","Std_Error","t_value","p_value","CI_lower","CI_upper","Interpretation_Relative_to_GK"
-"(Intercept)",2770.77032986963,427.913551005788,6.47507031118103,1.94628012944481e-10,1930.41324768484,3611.12741205441,"Expected baseline minutes for a Goalkeeper (GK) reference category."
+"(Intercept)",2770.77032986963,427.913551005788,6.47507031118103,1.94628012944481e-10,1930.41324768484,3611.12741205441,"GK with all numeric predictors at zero, outside the observed range."
 "positionDEF",-580.282395870283,87.7169978351608,-6.61539279947495,8.09311903264192e-11,-752.545228364147,-408.019563376419,"Defender relative to GK (holding other factors constant)."
 "positionMID",-901.889950972677,88.0165529206626,-10.2468220016027,7.56989093609447e-23,-1074.7410640597,-729.038837885655,"Midfielder relative to GK (holding other factors constant)."
 "positionFWD",-1201.87219964402,93.191828884418,-12.896755155805,7.78711919365034e-34,-1384.88676700394,-1018.85763228409,"Forward relative to GK (holding other factors constant)."

@@ -12,15 +12,17 @@ anova(m_base, m_age_squared, test = "Chisq")
 
 #Testing interactions: retain base model without interaction terms. 
 
-#Interaction 1: Training load & previous injuries. I.e. amount of prev injuries depends on training load
+# Does the load association with injury vary with previous injuries?
 int_1 = update(m_base, .~. + training_load:prev_injuries)
 anova(m_base, int_1, test = "Chisq")
 # p=0.12 > 0.05, insufficient evidence to suggest interactions are of statistical significance.
 
-#Interaction 2: Position and training load. I.e. does your position affect your training load.
-int_2 = update(m_base, .~. + position*training_load)
-anova(m_base, int_2, test = "Chisq")
-# p=0.77 > 0.05, insufficient evidence to suggest interactions are of statistical significance.
+# Does the association between training load and injury vary by position?
+# Retain both main effects under the null so only the interaction is tested.
+m_position <- update(m_base, . ~ . + position)
+int_2 <- update(m_position, . ~ . + position:training_load)
+anova(m_position, int_2, test = "Chisq")
+# Three interaction terms, p = 0.906. Retain the simpler additive model.
 
 #Testing exposure with log (mins played) to see if it is significant. G
 #Given person 2 dropped minutes played due to lack of statistical significance.
@@ -28,7 +30,7 @@ m_log = glm(injured ~ age + training_load + prev_injuries + log(minutes_played +
 AIC(m_base, m_log)
 anova(m_base, m_log, test = "Chisq")
 # p=0.52 > 0.05 & AIC AIC values (548.8 vs 547.3) are highly comparable; 
-# showing a slight 1.5 unit preference for the logit model, confirming that the logit link is appropriate.
+# favouring omission of log minutes by 1.5 AIC units. Both fits use a logit link.
 #Log transformed mins played adds no significant explanatory power, keep base model.
 
 #Testing alternative link functions: probit & cloglog

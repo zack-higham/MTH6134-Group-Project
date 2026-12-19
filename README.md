@@ -16,12 +16,12 @@ Analysis of the fictional Midland Premier League 2023/24 season.
 | `code/` | All R code, including rough exploratory work. Scripts are numbered by week. |
 | `outputs/` | Plots and tables produced along the way (kept even if unused); `outputs/README.md` lists every file and the script that makes it |
 | `notes/` | `decision-notes.md` and `who-did-what.md` |
-| `reports/` | Final group report and individual reports |
+| `reports/` | Group submission material only. Keep all individual work private. |
 
 ## How to run
 1. Open `MTH6134-project.Rproj` in RStudio (this sets the working directory to the project folder).
 2. Restart R, then run `source("run_all.R")`. It runs every script in `code/` in numerical order, clears the global environment before each one (so a script that forgets to load the data fails instead of borrowing the previous script's), and lists any that fail.
-3. Or run scripts one at a time in numerical order. Every script starts with `source("code/00_load_data.R")`.
+3. Each numbered script also runs on its own using the supplied data. Create `outputs/` first for standalone runs. The runner creates this folder and reports an error after the summary if any script fails.
 
 All code is base R, except `01b_explore_matches.R` and `04b_injury_model_selection.R`, which load the tidyverse (`install.packages("tidyverse")` once before running them). From week 9, scripts also use `MASS`, `nnet` and `survival`, which come with R. The week 11 GLMM scripts (`11a`, `11b`) use **`lme4`**, which does not: run `install.packages("lme4")` once before `run_all.R`.
 
@@ -66,9 +66,9 @@ All code is base R, except `01b_explore_matches.R` and `04b_injury_model_selecti
 - [x] Week 3 — Responses vs explanatory variables
 - [x] Week 4 — Binomial regression
 - [x] Week 5 — Residuals and diagnostics (05a, 05b, 05c, both 05d, 05e done)
-- [ ] Week 6 — Poisson regression (goals scored done in 05e/06b; goals conceded still open). 06d and 06e contingency tables done
+- [ ] Week 6 — Scoring in 05e/06b, contingency tables in 06d/06e. Conceding is analysed in Working V3. No standalone 06a.
 - [x] Week 8 — Contingency tables I (06d, 06e, 08a, 08d)
-- [ ] Week 9 — Ordinal (proportional-odds) and matched-pairs models: 09a, 09c, 09d done; 09b (McNemar, square table) still open
+- [ ] Week 9 — 09a, 09c and 09d complete. Exact paired win check in 09c. Confirm whether to retain the proposed 09b square-table extension.
 - [ ] Week 10 — Specialised models: censored minutes model (`10b`) proposed to drop, as minutes isn't one of the three proposed questions (group to confirm and log)
 - [x] Week 11 — GLMMs for injury by club (11a) and goals by opponent (11b)
 - [ ] Week 12 — Confirm the three questions and plan the report (proposed plan in `notes/project-status.md`)

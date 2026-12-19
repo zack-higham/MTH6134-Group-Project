@@ -85,7 +85,7 @@ sensitivity_df = data.frame(
 print(sensitivity_df)
 write.csv(sensitivity_df, "outputs/lm1_ceiling_sensitivity.csv", row.names = FALSE)
 
-# FINDING: Excluding the 16 ceiling players shifts coefficient estimates and narrows confidence intervals 
-# for positional effects, confirming that the 3960 minute cap distorts OLS estimates. 
-# The minutes limit represents a structural ceiling (censored data) rather than a true unconstrained maximum. 
-
+# Without the 16 capped players (12 goalkeepers), the 95% intervals
+# widen for each position contrast against goalkeeper. The subset has
+# a different composition. A maximum of 3960 minutes alone cannot tell
+# us whether a latent censored-response model would be appropriate.

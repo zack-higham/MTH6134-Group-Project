@@ -226,7 +226,7 @@ by AIC selects the same model.
 - **training_load kept numeric:** the 5-level factor version is no
   improvement (LRT p = 0.24).
 - **prev_injuries kept numeric:** the factor version is no improvement
-  (LRT p = 0.77).
+  (full-model LRT p = 0.77).
 - **Interpretation:** holding the other terms fixed, each extra previous injury
   is associated with the odds of injury being multiplied by 1.67 (95% CI 1.40
   to 2.00); each extra training-load level by 1.38 (1.11 to 1.71); each extra
@@ -249,8 +249,8 @@ link functions) and rejected.
 |---|---|---|
 | age² (non-linear age) | LRT | p = 0.40 |
 | training_load × prev_injuries | LRT | p = 0.12 |
-| position × training_load | LRT | p = 0.77 |
-| log(minutes_played + 1) as exposure | LRT, AIC | p = 0.52; AIC 548.8 vs 547.3 |
+| position × training_load | Interaction only, both main effects retained | 3 df, p = 0.906 (corrected 19/12) |
+| log(minutes_played + 1) as an additional predictor | LRT, AIC | p = 0.52, AIC 548.8 vs 547.3. Both models use the logit link. |
 | Probit link | AIC | 549.0 vs 547.3 (logit) |
 | Cloglog link | AIC | 546.1 vs 547.3 (logit) |
 
@@ -1051,9 +1051,11 @@ intercept-only grouped binomial model for away goals versus home goals.
 **Results.** Ashford scored 40 goals at home and 20 away. The paired
 away/home rate ratio was **0.500** (95% profile CI **0.287–0.844**); the venue
 LRT was **6.796 on 1 df, p = 0.0091**. The Poisson and conditional-binomial
-log estimates were identical (-0.693147). Model deviance was 20.176 on 22 df
-(rough GOF p = 0.572) and Pearson dispersion was 0.730; there was no evidence
-of overdispersion, with the caveat that these are sparse goal counts.
+log estimates were identical (-0.693147). Updated 19/12 for conditional fit.
+Ranks 3 and 15 had zero Ashford goals across their two fixtures. The 21
+informative opponent totals give deviance 20.176 on 20 df, rough p = 0.447
+and Pearson dispersion 0.803. Without rank 24, 20 totals give 19 df and
+dispersion 0.817. Small totals make asymptotic tests approximate.
 
 **8–0 sensitivity.** A matched analysis requires both fixtures, so the
 opponent pair containing the 8–0 was omitted as a pair. Across the remaining
@@ -1063,12 +1065,11 @@ remains in the paired sensitivity analysis. The earlier 05e/06b sensitivity
 that removes only the 8–0 match and assumes a linear rank effect gives RR
 0.586 (0.330–1.017); it is not a complete-pair comparison.
 
-**Bradley–Terry decision.** We did not use a Bradley–Terry model. Only
-Ashford's fixtures are observed, so every contest contains Ashford and the
-data cannot estimate a full network of league-wide relative strengths. The
-basic model also excludes the 11 draws unless extended. Its home/order effect
-would duplicate the venue comparison, whereas the paired Poisson model uses
-the goal counts directly, retains all result types and controls for opponent.
+**Bradley–Terry decision.** Ashford’s fixtures form a connected star. The
+basic win/loss model needs an extension for 11 draws. Opponents with only
+draws or one-sided results may lack finite ability estimates. Home advantage
+would be an order effect. The count analysis keeps scoring in drawn matches
+and directly addresses the question.
 
 **Decision.** Use the paired Poisson result as the within-opponent check for
 the goals question, report the complete-pair 8–0 sensitivity alongside it,
@@ -1116,14 +1117,16 @@ for a *better* result (W v D or L, and equally D or W v L).
   P(W) 0.64 home v 0.26 away, P(L) 0.13 v 0.44, P(D) 0.23 v 0.30. v rank 1:
   P(W) 0.33 v 0.09. v rank 24: P(W) 0.88 v 0.59.
 
-**Proportional-odds check** (all three agree, no evidence against it):
+**Proportional-odds checks** (updated 19/12):
 - Empirical cumulative logits: home − away difference −1.63 at L|D and −1.46
   at D|W (model: −1.66). By rank band the two cut points move in the same
   direction (band 1–8 to 17–24: 1.95 and 1.02), with 14–16 matches per band.
 - Separate binary logits at each cut: away −2.01 and −1.59, rank 0.163 and
-  0.088; differences about one SE or less.
-- LRT v `nnet::multinom` (2 extra parameters): 1.76 on 2 df, p = 0.42;
-  multinomial AIC 93.11 v 90.87.
+  0.088. These slopes are correlated because the same games enter both fits.
+- The ordinal and baseline-category multinomial models are non-nested.
+  Compare their AIC values (90.87 and 93.11). The ordinal fit provides a
+  simpler description. Neither this comparison nor the two binary fits
+  establishes that the assumption holds.
 
 **Fit and influence:**
 - Observed v fitted L/D/W counts in 6 venue × rank-band groups: X² = 4.65 on
@@ -1135,11 +1138,11 @@ for a *better* result (W v D or L, and equally D or W v L).
   influence (away OR 0.197 without it), because an ordinal model counts it as
   one win. Contrast with the goals model (05e, Cook's 0.64).
 
-**Comparison across Q3 analyses** (`result_away_or_comparison.csv`): away OR
-0.190 (09a) v 0.205 (0.050–0.723, 04e win model) v 0.273 (0.076–0.978, 09c
-conditional logistic). Consistent. polr is the most precise because it also
-uses the L v D distinction; 09c is wider (14 discordant pairs) but doesn't
-assume a linear rank effect. 09b (Liha) to be added when committed.
+**Comparison across Q3 analyses** (`result_away_or_comparison.csv`).
+The away odds ratios are 0.190 (ordinal), 0.205 (binary win) and 0.273
+(matched win). The last estimate uses only 14 discordant opponents.
+The exact 95% interval spans 0.049–1.032. The profile intervals in the
+first two rows use all 46 fixtures and a linear rank effect.
 
 **Decision:** `09a` is the main model for Q3 in the report (Figure 3:
 `result_ordinal_fitted_probs.png`; Table 3: `result_away_or_comparison.csv`).
@@ -1152,12 +1155,11 @@ beyond opponent_rank. Model: `glmer(goals_scored ~ home_away + opponent_rank
 + (1 | opponent), family = poisson, nAGQ = 25)`. AGQ rather than Laplace
 because there are only 2 observations per opponent.
 
-**Problem found and fixed.** With `nAGQ > 1`, `lme4` reports a Poisson
-log-likelihood without the −Σ log(y!) constant, so it is not comparable with
-`glm()`. Comparing them directly gave logLik −24.3 v −63.7 and a meaningless
-"LRT" of 78.8. The script computes the GLMM's marginal log-likelihood by
-numerical integration over each opponent's random effect, on the glm scale
-(−63.145), and cross-checks against the Laplace fit (LRT 1.21).
+**Likelihood scale.** The earlier run gave a raw AGQ log likelihood
+of −24.3. On 19/12 with `lme4` 2.1-0 it was −63.145. To keep the comparison
+independent of reporting conventions, integrate the Poisson probabilities
+over each random effect on the GLM scale. The resulting log likelihood
+was −63.145 in both checks. Laplace gives a similar test statistic (1.21).
 
 **Results** (`goals_glmm_random_effect_test.csv`, `goals_glmm_rate_ratios.csv`):
 - Opponent variance 0.108 (SD 0.33). LRT v GLM 1.14 on 1 df; variance on the
@@ -1304,3 +1306,31 @@ fresh R 4.6.1 session. All 28 scripts passed. The three CSVs and plot were
 identical across runs. A separate nine-point quadrature fit gave the same
 zero variance and odds ratios to three decimal places. The variance and
 boundary test agree with Working V3.
+
+<a id="dec19-review"></a>
+### 19/12/2026 — Reproducibility review across the weekly analyses
+
+Liri requested a cross-check against the draft and raw data. Codex made
+and tested these corrections. The earlier entries record the original
+analyses and the state of the files on their respective dates.
+
+- `02` clarifies the zero-covariate intercept. Removing capped players in
+  `05d_minutes` **widens** each position interval. The sample composition
+  changes, especially for keepers. The ceiling alone cannot establish censoring.
+- `04c` now tests just the interaction. The earlier 6 df result included
+  position main effects. The additive injury model is unchanged.
+- `05a`, `05e` and `06e` specify standardised deviance residuals explicitly.
+  All three tables now reproduce the saved values on R 4.6.1. In `05b` all
+  78 age-band cells have at least one small expected count. Use caution.
+- `05c` now exports the two profile-interval sensitivity comparisons.
+  Match 27 has Cook’s distance 0.0965. Rank p-values were 0.0586 overall,
+  0.0290 without match 27 and 0.0806 without match 8. Retain all fixtures.
+- `09c` distinguishes exact conditional likelihood from exact inference.
+  The matched win odds are 3/11. Wald limits are 0.076–0.978, but the exact
+  two-sided binomial p-value is 0.0574. Prefer the exact comparison given
+  the small number of discordant pairs.
+- `09a` and `11b` now calculate comparison estimates from the supplied
+  fixtures. No pre-existing output tables are required. All 28 numbered
+  scripts ran in a fresh session without an outputs folder and separately
+  with empty output folders. An isolated deliberate failure confirmed that
+  the runner continues through the remaining scripts and returns an error.

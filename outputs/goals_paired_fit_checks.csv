@@ -1,3 +1,3 @@
-"analysis","residual_deviance","residual_df","rough_gof_p","pearson_phi","AIC"
-"All 23 opponent pairs",20.175819,22,0.572043,0.729855,145.823949
-"Without rank-24 opponent pair",19.947115,21,0.524613,0.739532,136.665257
+"analysis","informative_pairs","residual_deviance","residual_df","rough_gof_p","pearson_phi"
+"All 23 opponent pairs",21,20.175819,20,0.446981,0.802841
+"Without rank-24 opponent pair",20,19.947114,19,0.397767,0.817378

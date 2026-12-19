@@ -127,3 +127,6 @@ write.csv(round(or_tab, 3), "outputs/injury_grouped_age_band_or.csv")
 # - Small cells: especially prev_injuries = 4; say these residuals are unreliable.
 # - Grouped age-band refit: deviance, df, p-value, and the small-cell caveat.
 # - Wording: "is associated with", not "causes"; report ORs with CIs.
+
+# All 78 age-band cells here have a small expected count for at least one
+# outcome. Treat the chi-squared tail area as a rough diagnostic only.

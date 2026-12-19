@@ -90,15 +90,16 @@ phi_goals
 # =============================================================================
 # Standardised deviance residuals r'_i = r_i / sqrt(1 - h_i) (week 4, slide 9)
 # and Pearson residuals (y_i - mu_i) / sqrt(V(mu_i)), with V(mu) = mu for the
-# Poisson (week 4, slide 10). Both are roughly N(0, 1) if the model is right.
+# Poisson (week 4, slide 10). Small counts can produce skewed residuals even under a good fit.
 # Signs of misfit (week 4, slide 11): |r'| > 2 or 3, curvature, or funnelling.
+std_dev_goals <- rstandard(m_goals, type = "deviance")
 diag_goals <- data.frame(
   match          = seq_len(n_goals),
   home_away      = matches$home_away,
   opponent_rank  = matches$opponent_rank,
   goals_scored   = matches$goals_scored,
   fitted         = round(fitted(m_goals), 3),
-  std_dev_resid  = round(rstandard(m_goals), 3),
+  std_dev_resid  = round(std_dev_goals, 3),
   pearson_resid  = round(residuals(m_goals, type = "pearson"), 3),
   leverage       = round(hatvalues(m_goals), 3),
   cooks_distance = round(cooks.distance(m_goals), 3)
@@ -118,12 +119,12 @@ col_ha <- ifelse(matches$home_away == "Home", "black", "red")
 
 png("outputs/goals_residuals.png", width = 1000, height = 900)
 par(mfrow = c(2, 2))
-plot(fitted(m_goals), rstandard(m_goals), pch = 19, col = col_ha,
+plot(fitted(m_goals), std_dev_goals, pch = 19, col = col_ha,
      xlab = "Fitted values (expected goals)",
      ylab = "Standardised deviance residuals",
      main = "Standardised deviance residuals v fitted")
 abline(h = c(-2, 0, 2), lty = c(3, 2, 3))
-text(fitted(m_goals)[row_8nil], rstandard(m_goals)[row_8nil], "8-0", pos = 2)
+text(fitted(m_goals)[row_8nil], std_dev_goals[row_8nil], "8-0", pos = 2)
 legend("bottomleft", legend = c("Home", "Away"), col = c("black", "red"), pch = 19)
 
 plot(fitted(m_goals), residuals(m_goals, type = "pearson"), pch = 19, col = col_ha,
@@ -133,12 +134,12 @@ abline(h = c(-2, 0, 2), lty = c(3, 2, 3))
 text(fitted(m_goals)[row_8nil], residuals(m_goals, type = "pearson")[row_8nil],
      "8-0", pos = 2)
 
-qq <- qqnorm(rstandard(m_goals), pch = 19,
+qq <- qqnorm(std_dev_goals, pch = 19,
              main = "Normal Q-Q plot, standardised deviance residuals")
-qqline(rstandard(m_goals))
+qqline(std_dev_goals)
 text(qq$x[row_8nil], qq$y[row_8nil], "8-0", pos = 2)
 
-plot(matches$opponent_rank, rstandard(m_goals), pch = 19, col = col_ha,
+plot(matches$opponent_rank, std_dev_goals, pch = 19, col = col_ha,
      xlab = "Opponent final rank (1 = strongest)",
      ylab = "Standardised deviance residuals",
      main = "Standardised deviance residuals v opponent rank")

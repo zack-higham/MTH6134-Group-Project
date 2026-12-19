@@ -33,8 +33,8 @@ write.csv(paired_goals, "outputs/goals_paired_by_opponent.csv",
           row.names = FALSE)
 
 # FINDING: all 23 opponents have exactly one home and one away fixture.
-# Ashford scored 40 goals at home and 20 away. In two pairs both matches were
-# 0-0, so those pairs contain no information about the home/away rate ratio.
+# Ashford scored 40 goals at home and 20 away. In two pairs Ashford scored
+# zero in both fixtures, so those pairs contain no information about the home/away rate ratio.
 
 png("outputs/goals_paired_home_vs_away.png", width = 850, height = 700)
 plot(paired_goals$opponent_rank, paired_goals$goals_scored_home,
@@ -74,18 +74,11 @@ paired_poisson <- glm(
 paired_drop1 <- drop1(paired_poisson, test = "Chisq")
 paired_rr <- exp(coef(paired_poisson)["home_awayAway"])
 
-paired_deviance <- deviance(paired_poisson)
-paired_df <- df.residual(paired_poisson)
-paired_gof_p <- pchisq(paired_deviance, paired_df, lower.tail = FALSE)
-paired_phi <- sum(residuals(paired_poisson, type = "pearson")^2) / paired_df
-
 # FINDING: controlling separately for each opponent, the away/home rate ratio
 # is 0.500 (95% profile CI 0.287 to 0.844). The venue LRT is 6.796 on 1 df,
 # p = 0.0091. Ashford is estimated to score half as many goals away as at home
 # against the same opponent; this is an association, not a causal claim.
-# Model deviance is 20.176 on 22 df (rough GOF p = 0.572) and Pearson phi is
-# 0.730. There is no indication of overdispersion, although the usual
-# chi-squared approximation is only a guide because the counts are small.
+# Assess fit on positive pair totals below. A zero total supplies no trials.
 
 # =============================================================================
 # 3. EQUIVALENT CONDITIONAL BINOMIAL MODEL
@@ -102,7 +95,7 @@ paired_binomial <- glm(
 )
 paired_binom_ci <- exp(confint(paired_binomial))
 # Use the conditional-binomial profile interval for both equivalent forms.
-# Profiling the 23 opponent intercepts directly warns for the two 0-0 pairs,
+# Profiling the 23 opponent intercepts directly warns for the two zero-total pairs,
 # whose opponent intercepts tend to minus infinity; they contain no venue
 # information and do not affect this interval.
 paired_ci <- paired_binom_ci
@@ -190,26 +183,20 @@ model_results <- data.frame(
 model_results[, 4:9] <- round(model_results[, 4:9], 6)
 write.csv(model_results, "outputs/goals_paired_results.csv", row.names = FALSE)
 
-fit_checks <- data.frame(
-  analysis = c("All 23 opponent pairs", "Without rank-24 opponent pair"),
-  residual_deviance = c(deviance(paired_poisson),
-                        deviance(paired_poisson_no8)),
-  residual_df = c(df.residual(paired_poisson),
-                  df.residual(paired_poisson_no8)),
-  rough_gof_p = c(
-    pchisq(deviance(paired_poisson), df.residual(paired_poisson),
-           lower.tail = FALSE),
-    pchisq(deviance(paired_poisson_no8), df.residual(paired_poisson_no8),
-           lower.tail = FALSE)
-  ),
-  pearson_phi = c(
-    sum(residuals(paired_poisson, type = "pearson")^2) /
-      df.residual(paired_poisson),
-    sum(residuals(paired_poisson_no8, type = "pearson")^2) /
-      df.residual(paired_poisson_no8)
-  ),
-  AIC = c(AIC(paired_poisson), AIC(paired_poisson_no8))
-)
+# One fitted away share across positive pair totals. Small totals make
+# the chi-squared approximation rough. The data sets differ across rows.
+conditional_fit <- function(fit, label) {
+  df <- df.residual(fit)
+  stopifnot(df == nobs(fit) - 1L, all(fit$prior.weights > 0))
+  data.frame(analysis = label, informative_pairs = nobs(fit),
+             residual_deviance = deviance(fit), residual_df = df,
+             rough_gof_p = pchisq(deviance(fit), df, lower.tail = FALSE),
+             pearson_phi = sum(residuals(fit, type = "pearson")^2) / df)
+}
+fit_checks <- rbind(conditional_fit(paired_binomial, "All 23 opponent pairs"),
+                    conditional_fit(paired_binomial_no8, "Without rank-24 opponent pair"))
+stopifnot(abs(paired_rr - exp(coef(paired_binomial)[1])) < 1e-6,
+          abs(rr_no8 - exp(coef(paired_binomial_no8)[1])) < 1e-6)
 fit_checks[, -1] <- round(fit_checks[, -1], 6)
 write.csv(fit_checks, "outputs/goals_paired_fit_checks.csv", row.names = FALSE)
 
@@ -224,16 +211,11 @@ write.csv(fit_checks, "outputs/goals_paired_fit_checks.csv", row.names = FALSE)
 # 5. BRADLEY-TERRY DECISION
 # =============================================================================
 
-# Bradley-Terry is not used for the main analysis. A standard BT model learns
-# relative team abilities from win/loss contests across a network of teams.
-# Here every observed contest involves Ashford, so the data cannot identify a
-# full set of league-wide relative strengths. Also, 11 of the 46 matches are
-# draws, which the basic BT model does not accommodate without an extension.
-# A BT home/order effect would answer essentially the same venue question as
-# the home_away term, while the opponent factor above already controls for the
-# paired opponent. The paired Poisson/conditional-binomial approach directly
-# models the observed goal counts, retains draws and matches the report's goal
-# question, so it is the more appropriate and interpretable choice.
+# Ashford's fixtures form a connected star. In a basic win/loss fit,
+# opponents with only draws or with one-sided results can have no finite
+# ability estimate. There are 11 draws, and home advantage would be an
+# order effect. The paired count model directly addresses goal rates
+# and keeps the scoring information from drawn matches.
 
 # =============================================================================
 # SUMMARY

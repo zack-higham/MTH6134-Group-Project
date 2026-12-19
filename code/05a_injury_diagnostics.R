@@ -34,7 +34,7 @@ length(coef(injury_model))
 # ==========================================
 
 # Standardised deviance residuals
-dev_res <- rstandard(injury_model)
+dev_res <- rstandard(injury_model, type = "deviance")
 
 # Pearson residuals
 pearson_res <- residuals(injury_model, type = "pearson")
@@ -340,16 +340,7 @@ legend("top", bty = "n", horiz = TRUE,
 
 dev.off()
 
-# Binned residual interpretation (draft from the run on 22/11/2026;
-# Yousuf to check and reword):
-# 24 bins of 21-30 players (fewer than 25 because of tied fitted
-# values). 2 of the 24 bin averages (8%) lie outside +/- 2 SE,
-# both at fitted probabilities below 0.10 and both positive
-# (more injuries than predicted). About 1 in 20 would be expected
-# by chance, so this is close to what a well-fitting model gives.
-# There is no systematic curve: averages sit either side of 0
-# across the whole range, so there is no sign that the logit link
-# or the linear terms are wrong. The two highest-risk bins (fitted
-# 0.44 and 0.53) are both above 0 but inside the bands.
-# Conclusion: the binned residuals give no evidence of lack of fit,
-# which agrees with Liha's grouped goodness-of-fit check in 05b.
+# Two of 24 bin averages exceed the upper visual guide, both below 10%
+# predicted risk. These 24 groups use different cut points from the report's
+# ten groups. Both checks suggest caution at low predicted risks. The guides
+# ignore model fitting, and individual bin crossings are descriptive.

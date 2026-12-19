@@ -39,12 +39,9 @@ summary(m_glmm)
 # =============================================================================
 # PART 2: IS THE RANDOM EFFECT NEEDED? (LRT ON THE BOUNDARY)
 # =============================================================================
-# WARNING (found 26/11): logLik() for a glmer Poisson fit with nAGQ > 1 is NOT
-# on the same scale as glm(): lme4 drops the constant -sum(log(y!)) from the
-# AGQ likelihood. Comparing them directly gives logLik -24.3 v -63.7 and a
-# nonsense "LRT" of 78.8. So the marginal log-likelihood at the GLMM
-# estimates is computed here by numerical integration over u_j for each
-# opponent, which is on the glm scale.
+# The raw AGQ log likelihood changed across lme4 versions. Integrate
+# the Poisson probabilities explicitly to compare on the glm scale.
+message("lme4 version ", packageVersion("lme4"))
 marginal_loglik <- function(beta, sigma, data, X) {
   eta <- drop(X %*% beta)
   sum(sapply(split(seq_len(nrow(data)), data$opponent), function(i) {
@@ -69,10 +66,9 @@ re_test <- data.frame(
   quantity = c("opponent variance (AGQ)", "opponent SD (AGQ)",
                "logLik GLM", "marginal logLik GLMM (AGQ, by integration)",
                "LRT GLMM v GLM", "p-value (halved, boundary)",
-               "LRT using Laplace fit (check)",
-               "naive lme4 logLik with nAGQ = 25 (do not use)"),
+               "LRT using Laplace fit (check)"),
   value = round(c(sigma_hat^2, sigma_hat, ll_glm, ll_glmm, lrt_re, p_re,
-                  lrt_lap, as.numeric(logLik(m_glmm))), 4)
+                  lrt_lap), 4)
 )
 re_test
 #   variance 0.108, SD 0.329
@@ -93,7 +89,15 @@ write.csv(re_test, "outputs/goals_glmm_random_effect_test.csv",
 # =============================================================================
 ci_glmm <- suppressMessages(confint(m_glmm, parm = "beta_", method = "profile"))
 ci_glm  <- suppressMessages(confint(m_glm))
-paired  <- read.csv("outputs/goals_paired_results.csv")   # 09d (Liri)
+# Refit the conditional 09d comparison from the same fixtures. Each
+# opponent contributes one match at each venue. Zero totals add no trials.
+stopifnot(all(table(matches$opponent, matches$home_away) == 1))
+totals <- xtabs(goals_scored ~ opponent + home_away, matches)
+totals <- totals[rowSums(totals) > 0, , drop = FALSE]
+paired_fit <- glm(cbind(totals[, "Away"], totals[, "Home"]) ~ 1, family = binomial)
+limits <- suppressMessages(exp(confint(paired_fit)))
+paired <- data.frame(away_home_RR = exp(unname(coef(paired_fit)[1])),
+                     lower_95 = limits[1], upper_95 = limits[2])
 
 rr <- data.frame(
   model = c("06b GLM", "06b GLM", "11b GLMM (1 | opponent)",

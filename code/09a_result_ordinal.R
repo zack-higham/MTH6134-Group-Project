@@ -6,11 +6,11 @@
 #   Part 2: model selection (LRTs and AIC): venue, rank, interaction, log rank
 #   Part 3: final model: cumulative odds ratios with 95% profile CIs
 #   Part 4: proportional-odds check: empirical cumulative logits, separate
-#           binary logits, and an LRT against the multinomial model (nnet)
+#           binary logits, and an AIC comparison with the nominal model (nnet)
 #   Part 5: goodness of fit: observed v fitted counts by venue x rank band;
 #           link functions; leave-one-out influence (incl. the 8-0)
 #   Part 6: fitted P(L), P(D), P(W) home and away at ranks 1, 12, 24, and plot
-#   Part 7: comparison with 06e (table), 04e (binary win), 09c (matched pairs)
+#   Part 7: comparison with 04e (binary win) and 09c (matched pairs)
 # Lecture references: week 9 slides (ordinal responses, proportional odds,
 #   cumulative logits, the multinomial comparison).
 # Packages: MASS (polr) and nnet (multinom), both come with R.
@@ -182,34 +182,24 @@ round(cut_slopes, 3)
 #   D or W v L        -2.010         0.163
 #   W v D or L        -1.587         0.088
 #   polr (common)     -1.659         0.118
-# The separate slopes have the same signs and the common estimate sits
-# between them. The binary fits have SEs of 0.67-0.86 (venue) and
-# 0.049-0.064 (rank), so the differences between cut points (0.42 and 0.075)
-# are about one standard error or less: no clear sign of non-proportionality.
+# The two splits use the same games. Their slopes are correlated.
+# Both have the same directions and bracket the common estimates.
+# Differences are descriptive, with limited precision given 11 draws.
 
-# (c) LRT of proportional odds against the multinomial (baseline-category)
-# model with the same predictors, which lets every term differ by category.
-# polr is not strictly nested in multinom, but this is the comparison used
-# in the lecture: 2 extra parameters.
+# (c) These models are non-nested. Compare AIC on the same fixtures
+# and use the split-specific estimates above to examine the assumption.
 m_multi <- multinom(result ~ home_away + opponent_rank, data = matches,
                     trace = FALSE)
-po_stat <- deviance(m_main) - deviance(m_multi)
-po_df   <- (length(coef(m_multi)) - 2) - length(coef(m_main))  # 6 - 2 - 2 = 2
 po_test <- data.frame(
   model    = c("polr (proportional odds)", "multinom (nominal)"),
   n_par    = c(m_main$edf, length(coef(m_multi))),
   deviance = round(c(deviance(m_main), deviance(m_multi)), 3),
-  AIC      = round(c(AIC(m_main), AIC(m_multi)), 2),
-  LRT      = c(NA, round(po_stat, 3)),
-  df       = c(NA, po_df),
-  p_value  = c(NA, signif(pchisq(po_stat, po_df, lower.tail = FALSE), 3))
+  AIC      = round(c(AIC(m_main), AIC(m_multi)), 2)
 )
 po_test
-#   polr      4 par  deviance 82.873  AIC 90.87
-#   multinom  6 par  deviance 81.115  AIC 93.11   LRT 1.758 on 2 df, p = 0.42
-# Decision: no evidence against proportional odds (p = 0.42), and the
-# multinomial model's AIC is higher. Keep polr: it is simpler (one OR per
-# term) and uses the ordering. All three checks agree.
+# AIC 90.87 versus 93.11. The ordinal model uses fewer parameters
+# and respects the ordering. This modest advantage does not establish
+# proportional odds.
 write.csv(po_test, "outputs/result_ordinal_po_check.csv", row.names = FALSE)
 write.csv(data.frame(cut = rownames(cut_slopes), round(cut_slopes, 4),
                      row.names = NULL),
@@ -327,42 +317,30 @@ dev.off()
 # in each band, so each point is noisy).
 
 # =============================================================================
-# PART 7: COMPARISON ACROSS THE Q3 ANALYSES (report Table 3)
+# PART 7: COMPARE VENUE ESTIMATES USING THE CURRENT INPUT DATA
 # =============================================================================
-# Away v home odds ratio for a better result / a win, from each analysis.
-# 06e and 04e/09c values are read from their committed outputs, so this
-# table updates if they change.
-or_06e <- read.csv("outputs/venue_result_odds_ratios.csv")
-or_04e <- read.csv("outputs/win_odds_ratios.csv")
-or_09c <- read.csv("outputs/win_conditional_logistic.csv")
-or_06e
-or_04e
-or_09c
-
+# b_DW is the same win model as 04e. For 09c, opponent-specific intercepts
+# cancel within discordant pairs. Recompute directly to avoid stale CSVs.
+win_term <- "home_awayAway"
+win_ci <- exp(suppressMessages(confint(b_DW, parm = win_term)))
+wins <- with(matches, tapply(as.integer(result == "W"),
+                             list(opponent_rank, home_away), sum))
+stopifnot(all(table(matches$opponent_rank, matches$home_away) == 1))
+diff_win <- wins[, "Away"] - wins[, "Home"]
+n_away <- sum(diff_win == 1)
+n_home <- sum(diff_win == -1)
+exact <- binom.test(n_away, n_away + n_home)
+limits <- exact$conf.int / (1 - exact$conf.int)
 comparison <- data.frame(
   analysis = c("09a proportional odds: better result (adj. for rank)",
                "04e logistic: win v not win (adj. for rank)",
-               "09c conditional logistic: win, opponent as stratum"),
-  OR_away  = c(or_main$OR[1],
-               round(or_04e[grep("Away", or_04e[, 1]), 2], 3),
-               round(or_09c$OR[1], 3)),
-  lower_95 = c(or_main$lower_95[1],
-               round(or_04e[grep("Away", or_04e[, 1]), 3], 3),
-               round(or_09c$CI_Lower[1], 3)),
-  upper_95 = c(or_main$upper_95[1],
-               round(or_04e[grep("Away", or_04e[, 1]), 4], 3),
-               round(or_09c$CI_Upper[1], 3))
+               "09c paired win: discordant opponents"),
+  OR_away  = round(c(or_main$OR[1], exp(coef(b_DW)[win_term]), n_away/n_home), 3),
+  lower_95 = round(c(or_main$lower_95[1], win_ci[1], limits[1]), 3),
+  upper_95 = round(c(or_main$upper_95[1], win_ci[2], limits[2]), 3),
+  interval = c("profile", "profile", "exact binomial")
 )
 comparison
-#   09a polr      0.190 (0.052-0.625)
-#   04e logistic  0.205 (0.050-0.723)
-#   09c clogit    0.273 (0.076-0.978)
-# The three analyses agree: away results are worse. polr gives the narrowest
-# interval because it also uses the L v D distinction (draws are
-# information, not lost by collapsing to win / not win). 09c is wider
-# because only the 14 discordant opponent pairs contribute, but it does not
-# assume a linear rank effect. 06e's two nominal ORs (W v L and D v L, no
-# rank adjustment) are in venue_result_odds_ratios.csv; 09b (McNemar and the
-# 3 x 3 square table, Liha) will be added here when it is committed.
-write.csv(comparison, "outputs/result_away_or_comparison.csv",
-          row.names = FALSE)
+# The first row uses both ordinal thresholds. The last row uses only
+# discordant wins. The estimates agree in direction but differ in target.
+write.csv(comparison, "outputs/result_away_or_comparison.csv", row.names = FALSE)

@@ -9,7 +9,7 @@ summary(m_win)
 
 # plot(fitted(m_win))
 # plot(m_win)
-rstandard(m_win)
+rstandard(m_win, type = "deviance")
 
 # Export Residuals vs Fitted / Diagnostic Plots
 png("outputs/win_diagnostics.png", width = 800, height = 800)
@@ -35,8 +35,8 @@ png("outputs/win_cooks.png", width = 800, height = 800)
 plot(m_win, which = 4)
 dev.off()
 
-# FINDING: All matches have Cook's distance < 0.10 (well below 2p/n = 0.1304), 
-# indicating no single match severely distorts coefficient estimates.
+# All Cook's distances are below 0.10. The 2p/n guide is 0.1304.
+# Refitting checks whether a smaller distance still affects inference.
 
 # Refit model excluding top Cook's distance point (Match 27) and the 8-0 match (Match 8)
 m_win_no27 <- update(m_win, subset = -27)
@@ -64,9 +64,10 @@ write.csv(coef_comparison, "outputs/win_influence_comparison.csv", row.names = F
 cat("Row 8 Leverage:", hatvalues(m_win)[8], "\n")
 cat("Row 8 Cook's Distance:", cooks.distance(m_win)[8], "\n")
 
-# FINDING: Refitting without Match 27 (highest Cook's D = 0.0367) or Match 8 (8-0 win; 
-# leverage = 0.0772, Cook's D = 0.00558) produces minimal parameter perturbation (see 
-# outputs/win_influence_comparison.csv for exact ORs and 95% profile-likelihood CIs) and 
-# leaves the sign, magnitude, and statistical inference of both predictors unchanged at 
-# alpha = 0.05. Because the response is binary (0/1), the 8-0 scoreline carries no additional 
-# weight over any other win, so m_win is retained on all 46 fixtures.
+# Compare nested likelihood-ratio tests using the same fixtures within each fit.
+print(sapply(list(full = m_win, no27 = m_win_no27, no8 = m_win_no8),
+             function(fit) drop1(fit, test = "Chisq")["opponent_rank", "Pr(>Chi)"]))
+# Match 27 has the largest Cook's distance (0.0965). Rank p-values are
+# 0.0586, 0.0290 and 0.0806 respectively. Direction is stable but the
+# 5% decision changes without match 27. The away effect remains negative.
+# Keep all 46 games. The 8-0 counts as a single win for this response.

@@ -4,20 +4,17 @@
 submission, not the weekly lab topics. Deadline: **23:59, Wed 6 January 2027**
 (QM+). Lecturer workspace check: **week 11**.*
 
-## 0. Where we are (26/11 plan with the 19/12 injury update)
+## 0. Where we are on 19/12
 
-- **Done since 23/11:** `09a` ordinal model (Zack), `11b` opponent GLMM
-  (Zack), `09d` paired goals (Liri, 23/11). All 27 numbered scripts run from a
-  fresh session with `source("run_all.R")` (checked 26/11, R 4.3.3).
-- **19/12 update.** [11a injury GLMM](decision-notes.md#injury-team-glmm)
-  completed for Liri’s Week 11 task. All 28 numbered scripts passed in a
-  fresh R 4.6.1 session.
-- **Still open for the 26/11 analysis deadline:** `06a` and `09b` (Liha, no
-  commits since 26/10).
-- **Output mismatches found on 26/11** (details in decision-notes, 26/11):
-  `05c`'s committed `win_influence_comparison.csv` is out of date (Vish);
-  `05d_grouped` [resolved on 19/12](decision-notes.md#grouped-residuals).
-  Grantwick was 3.15 for standardised deviance and 3.54 for standardised Pearson.
+- The [reproducibility review](decision-notes.md#dec19-review) resolved
+  the earlier 05c and grouped residual discrepancies. The 28 numbered
+  analyses run independently and as a set without precomputed files.
+- Working V3 includes goals conceded, the paired win test and an ordered
+  paired comparison. Standalone `06a` and the proposed full `09b` symmetry
+  analysis are absent. Agree which extensions are still needed.
+- Confirm the final draft, actual group decisions, contribution summary,
+  full names and separate uploaders. The November plan and dates below
+  are planning history. They do not establish completed work or credit.
 
 ## 1. What we submit (from the group project brief)
 
@@ -63,7 +60,7 @@ ordinal / contingency-table / matched-pairs models.
 | Exploration | `01b`: scored 1.74 home v 0.87 away; conceded 0.57 v 1.09; 8–0 the only source of apparent overdispersion | Done |
 | Why Poisson | `03b`: LM predicts negative goals; Poisson dispersion ≈ 0.99 | Done |
 | Goals scored | `05e`/`06b`: away RR 0.50 (0.29–0.84), rank RR 1.056 (1.017–1.098) per place; no interaction (p = 0.55); linear rank preferred (AIC 133.4 v 136.1); 8–0 Cook's 0.64, without it away 0.59 (p = 0.058) — sensitivity analysis | Done |
-| **Goals conceded** | `06a`: same workflow as 05e/06b (selection, dispersion, RRs with CIs, diagnostics) | **To do — Liha (overdue since week 6)** |
+| **Goals conceded** | Selection, dispersion, rate ratios and sensitivity in the Overleaf report appendix | No separate `06a` |
 | Within-opponent check | `09d`: paired away/home RR 0.500 (0.287–0.844), LRT p = 0.009; without the 8–0 pair 0.531 (0.289–0.944), p = 0.031; Bradley–Terry not used (decision logged) | Done (Liri, 23/11) |
 | GLMM | `11b`: random opponent effect, variance 0.108, boundary LRT v GLM p = 0.14 (not needed); away RR 0.500 (0.287–0.844) as in 06b and 09d; rank RR 1.052 (1.006–1.099); variance 0 without the 8–0. Keep the 06b GLM; mention in one sentence | Done (Zack, 26/11) |
 
@@ -73,10 +70,10 @@ ordinal / contingency-table / matched-pairs models.
 | Part | Evidence | Status |
 |---|---|---|
 | Exploration / tables | `06e`: home W15 D5 L3, away W7 D6 L10; X² = 6.77 on 2 df, p = 0.034; holds given rank band (p = 0.019) | Done |
-| Binary benchmark | `04e`/`05c`: win ~ venue + rank, away OR 0.205 (0.050–0.723); influence checked | Done. `05c` code uses profile CIs since 22/11, but the committed `win_influence_comparison.csv` is still the old Wald version — **Vish to re-run and commit** |
-| Ordinal model | `09a`: `polr(result ~ home_away + opponent_rank)`; away OR (better result) 0.190 (0.052–0.625), rank OR 1.125 (1.030–1.240) per place; no interaction (p = 0.60); PO holds (v multinom p = 0.42; cumulative logits parallel); grouped fit X² 4.65, ~8 df; 8–0 not influential; v rank 12, P(W) 0.64 home v 0.26 away. Figure 3 and Table 3 saved | Done (Zack, 26/11) |
-| Matched pairs | `09c`: conditional logistic, opponent as stratum: away OR 0.27 (0.08–0.98), LRT p = 0.027 | Done (Vish, 22/11) |
-| **Matched pairs** | `09b`: McNemar (won home v won away); 3 × 3 home × away result table (symmetry, quasi-symmetry, marginal homogeneity) | **To do — Liha** |
+| Binary benchmark | `04e` and `05c`. Away OR 0.205 (0.050–0.723). Rank evidence depends on match 27. | Profile table refreshed 19/12 |
+| Ordinal model | `09a`: `polr(result ~ home_away + opponent_rank)`; away OR (better result) 0.190 (0.052–0.625), rank OR 1.125 (1.030–1.240) per place; no interaction (p = 0.60); ordinal AIC 90.87 vs nominal 93.11, with descriptive cumulative-logit checks; grouped fit X² 4.65, ~8 df; 8–0 not influential; v rank 12, P(W) 0.64 home v 0.26 away. Figure 3 and Table 3 saved | Done (Zack, 26/11) |
+| Matched pairs | `09c` odds ratio 0.273. Exact paired interval 0.049–1.032, p = 0.0574. | Vish’s model with exact inference added 19/12 |
+| **Matched pairs** | `09b` proposed a 3 × 3 symmetry suite. The paired sign test answers a different question. | Group to review |
 
 ### Considered but not chosen (keep in workspace; mention briefly or not at all)
 - **Minutes played** (`02`, `05d_minutes`): R² = 0.28, dominated by position; the
@@ -92,9 +89,9 @@ richest Ashford material compressed into one page.
 
 ## 3. Report plan (group report, 4 pages)
 
-Write in **R Markdown** (`reports/group_report.Rmd`), so the appendix is the code
-itself and the numbers in the text come from the scripts. Formal language, "we",
-no raw R output, no causal language, numbered figures and tables.
+The current working draft uses Overleaf and a single R appendix.
+The table below is the original outline. Confirm the final version, actual
+contributions and table numbering together before submission.
 
 | Section | Length | Content | Lead writer (proposed) |
 |---|---|---|---|
@@ -122,7 +119,7 @@ the family; diagnostics with comment; interpretation in context with CIs.
 | **Sat 2/1** | Final edits; page count checked in the PDF; repo re-run from a fresh clone | |
 | **Mon 4/1** | Submit (two days' buffer before 6/1) | |
 
-## 5. Risks and open actions
+## 5. November action list (historical, see section 0 for current status)
 
 - **Liha: no commits since 26/10.** Both `06a` and `09b` feed the final report,
   and the 26/11 date has now passed. Reassign (`06a` → Zack, `09b` → Vish),
@@ -132,7 +129,7 @@ the family; diagnostics with comment; interpretation in context with CIs.
   week 4 row; check her 05b row.
 - **Liri:** `11a` and the Grantwick check completed 19/12. Optional
   rename of `05d_grouped_diagnostics.R` → `05f`.
-- **Vish:** re-run `05c` and commit `win_influence_comparison.csv`; check his
+- **Vish:** `05c` output refreshed on 19/12. Check his
   22/11 who-did-what row (added by Zack); add a 09c decision-notes entry.
 - **Yousuf:** review the [Zack] section of `04a` and the 04a entry; fix the
   week 4 row date (17/10 → 19/10).
