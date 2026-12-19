@@ -1,6 +1,6 @@
 # MTH6134 Group Project — Final Submission Plan and Status
 
-*Last updated: 26/11/2026 (week 10). From now on we work towards the final
+*Plan dated 26/11/2026 (week 10). Grouped residuals updated 19/12/2026. From now on we work towards the final
 submission, not the weekly lab topics. Deadline: **23:59, Wed 6 January 2027**
 (QM+). Lecturer workspace check: **week 11**.*
 
@@ -13,8 +13,8 @@ submission, not the weekly lab topics. Deadline: **23:59, Wed 6 January 2027**
   commits since 26/10), `11a` (Liri).
 - **Output mismatches found on 26/11** (details in decision-notes, 26/11):
   `05c`'s committed `win_influence_comparison.csv` is out of date (Vish);
-  `05d_grouped` standardised residuals differ under R 4.3.3, Grantwick 3.15 v
-  3.54 committed (Liri).
+  `05d_grouped` [resolved on 19/12](decision-notes.md#grouped-residuals).
+  Grantwick was 3.15 for standardised deviance and 3.54 for standardised Pearson.
 
 ## 1. What we submit (from the group project brief)
 
@@ -49,7 +49,7 @@ ordinal / contingency-table / matched-pairs models.
 | Model and selection | `04a` full model; `04b` final `injured ~ age + training_load + prev_injuries` (LRT and AIC agree, AIC 554.2 → 547.3); `04c` extensions rejected (age², interactions, log minutes, other links) | Done |
 | Results | ORs: prev_injuries 1.67 (1.40–2.00), training_load 1.38 (1.11–1.71), age 1.11 (1.05–1.18) per year; position and minutes not associated (`08a`: no position effect once prev injuries allowed for) | Done |
 | Fit and diagnostics | `05b` grouped GoF (1/23 cells \|r\| > 2); `05a` player residuals, Cook's ≤ 0.025, binned residual plot (2/24 bins outside ±2 SE, no pattern); `06d`/`08d` table models agree with numeric terms | Done |
-| Club variation | `04d` fixed team effect not needed (LRT p = 0.59); `05d_grouped` Grantwick the only team outside ±2 (std residual 3.54 committed, 3.15 when re-run on R 4.3.3; Liri to confirm which) | Done (value to confirm) |
+| Club variation | `04d` fixed team effect not needed (LRT p = 0.59); `05d_grouped` Grantwick the only team outside ±2 (standardised deviance residual 3.15) | Done, checked 19/12 |
 | **GLMM** | `11a`: `lme4::glmer(injured ~ age + training_load + prev_injuries + (1 | team))`; random-effect variance, LRT v the GLM (boundary: halve the p-value), whether ORs change, Grantwick's predicted effect. **Note from 11b:** compare log-likelihoods on the same scale (use Laplace, `nAGQ = 1`, or check; `lme4`'s AGQ logLik isn't comparable with `glm()` for Poisson) | **To do — Liri** |
 
 ### Q2. Is Ashford's home advantage driven by scoring more, conceding less, or both — and how does it depend on opponent strength?
@@ -127,9 +127,8 @@ the family; diagnostics with comment; interpretation in context with CIs.
   check**. The brief says to raise problems early, and the Contribution
   Summary must reflect what actually happened. Also: fix the date on her
   week 4 row; check her 05b row.
-- **Liri:** `11a` (injury GLMM); confirm the Grantwick standardised residual
-  (3.54 v 3.15) and the R version; optional rename of
-  `05d_grouped_diagnostics.R` → `05f`.
+- **Liri:** `11a` (injury GLMM). Grantwick check resolved 19/12. Optional
+  rename of `05d_grouped_diagnostics.R` → `05f`.
 - **Vish:** re-run `05c` and commit `win_influence_comparison.csv`; check his
   22/11 who-did-what row (added by Zack); add a 09c decision-notes entry.
 - **Yousuf:** review the [Zack] section of `04a` and the 04a entry; fix the
@@ -243,7 +242,7 @@ The week-by-week summaries below are kept as a record. The week 9 task list and
 
 - **Liha, `05b`:** grouped goodness of fit for the final injury model; 1 of 23 cells has |residual| > 2 (tiny cell). Final injury model kept.
 - **Vish, `05c`:** win model diagnostics. All Cook's distances < 0.1; without match 27 the rank CI no longer includes 1. The 8–0 counts as one win (Cook's 0.006).
-- **Liri, `05d_grouped_diagnostics`:** Grantwick is the only team outside ±2 (std residual 3.54); kept, and supports the week 11 GLMM. Position × training-load cells: no residual outside ±2; without the most influential cell, training_load OR 1.40 → 1.33. All cells kept.
+- **Liri, `05d_grouped_diagnostics`:** Grantwick is the only team outside ±2 (standardised deviance residual 3.15). All teams kept for the week 11 GLMM. Position × training-load cells: no residual outside ±2; without the most influential cell, training_load OR 1.40 → 1.33. All cells kept.
 - **Vish, `05d_minutes_diagnostics`:** S-shaped Q-Q plot from the 3960 ceiling (censoring). Without the 16 ceiling players, position effects shrink by ~130–150 minutes; training_load unchanged. All players kept; censored-data model is a week 10 follow-up.
 - **Zack, `05e`:** Poisson goals scored. Away RR 0.50 (0.29–0.84), rank RR 1.056 (1.017–1.098). The 8–0 has Cook's distance 0.64; without it away 0.59 (p = 0.058), rank 1.034 (p = 0.10). Kept, with the without-8–0 fit as a sensitivity analysis.
 - **Yousuf, `05a` (in `code/Week4 and Week5.R`):** 26 players with |std residual| > 2, all injured with fitted probability 4–13%; largest Cook's distances ≈ 0.025; without the top 5, ORs strengthen slightly, conclusions unchanged. **Needs to run and be committed.**

@@ -25,8 +25,11 @@ m_team <- glm(
   data = team_data
 )
 
+# The default type of rstandard.glm differs between R versions.
+# Use standardised deviance for the plots and flags in both grouped models.
 team_data$fitted_rate <- fitted(m_team)
-team_data$std_deviance_residual <- rstandard(m_team)
+team_data$std_deviance_residual <- rstandard(m_team, type = "deviance")
+team_data$std_pearson_residual <- rstandard(m_team, type = "pearson")
 team_data$pearson_residual <- residuals(m_team, type = "pearson")
 team_data$leverage <- hatvalues(m_team)
 team_data$cooks_distance <- cooks.distance(m_team)
@@ -43,7 +46,7 @@ cat("\nTeam model residual deviance:", round(deviance(m_team), 3),
 cat("Teams with |standardised deviance residual| > 2:\n")
 print(team_data[team_data$flag_abs_std_residual_gt_2,
                 c("team", "n", "injured", "injury_rate",
-                  "std_deviance_residual")])
+                  "std_deviance_residual", "std_pearson_residual")])
 
 write.csv(team_data, "outputs/team_grouped_diagnostics.csv", row.names = FALSE)
 
@@ -51,9 +54,10 @@ png("outputs/team_residuals.png", width = 1100, height = 750, res = 130)
 par(mar = c(9, 5, 4, 1) + 0.1)
 plot(seq_len(nrow(team_data)), team_data$std_deviance_residual,
      type = "h", lwd = 2,
+     ylim = range(team_data$std_deviance_residual, -2, 2) + c(-0.2, 0.2),
      col = ifelse(team_data$flag_abs_std_residual_gt_2, "red", "black"),
      xaxt = "n", xlab = "", ylab = "Standardised deviance residual",
-     main = "Grouped injury model: standardised residuals by team")
+     main = "Grouped injury model: standardised deviance residuals by team")
 axis(1, at = seq_len(nrow(team_data)), labels = team_data$team,
      las = 2, cex.axis = 0.62)
 mtext("Team", side = 1, line = 7.5)
@@ -95,7 +99,8 @@ n_cells <- nrow(cell_data)
 average_leverage <- p_cells / n_cells
 
 cell_data$fitted_rate <- fitted(m_cells)
-cell_data$std_deviance_residual <- rstandard(m_cells)
+cell_data$std_deviance_residual <- rstandard(m_cells, type = "deviance")
+cell_data$std_pearson_residual <- rstandard(m_cells, type = "pearson")
 cell_data$pearson_residual <- residuals(m_cells, type = "pearson")
 cell_data$leverage <- hatvalues(m_cells)
 cell_data$cooks_distance <- cooks.distance(m_cells)
@@ -130,7 +135,7 @@ par(mfrow = c(2, 2), mar = c(4, 4, 3, 1))
 plot(cell_data$fitted_rate, cell_data$std_deviance_residual,
      pch = 19,
      col = ifelse(cell_data$flag_abs_std_residual_gt_2, "red", "black"),
-     ylim = range(cell_data$std_deviance_residual) + c(-0.25, 0.35),
+     ylim = range(cell_data$std_deviance_residual, -2, 2) + c(-0.2, 0.2),
      xlab = "Fitted injury proportion",
      ylab = "Standardised deviance residual",
      main = "Residuals vs fitted")
