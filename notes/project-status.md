@@ -6,15 +6,17 @@ submission, not the weekly lab topics. Deadline: **23:59, Wed 6 January 2027**
 
 ## 0. Where we are on 28/12
 
-- **Report:** the latest draft is [Working V5](decision-notes.md#working-v5),
-  built from V4 on 28/12. The narrative is 4 pages, with Figures S1 and S2 and
-  the R code in the appendix. The group met on 28/12 for a final review and
-  polish of the report.
+- **Report:** the latest draft is [Working V7](decision-notes.md#working-v7),
+  built from V6 on 28/12. The narrative is 4 pages, with Figures S1 and S2 and
+  the R code in the appendix. The group still needs to re-mark and agree it.
+- **Injury model:** V7 adds an age × training load interaction to the `04b`
+  model. Section 2 below describes the additive model from the weekly scripts.
 - **Questions:** the three questions in section 2 were
   [agreed by the whole group on 7 December](decision-notes.md#three-questions).
-- **Report script:** `Reproducible report file.R` in the project root is the
-  V4 version. Replace it with the V5 script once V5 is agreed. The report
-  tells readers to run `analysis.R`, so use that name.
+- **Report script:** the root of `main` has the V4 version
+  (`Reproducible report file.R`). The V6 version is on the `report-v6` branch
+  as `Reproducible report files.R`. The V7 `analysis.R` is not in the repo
+  yet. Keep only the agreed version on `main`, named as the report names it.
 - **Goals conceded:** modelled in the report and now written up in
   [decision notes](decision-notes.md#goals-conceded). No separate `06a`.
 - **Full names** are in the report since V4.

@@ -1415,3 +1415,47 @@ is still 4 pages. **V5 is a draft for the group to review.**
   limitations.
 - **Code.** The report script gained about 20 lines that calculate the new
   values.
+
+<a id="working-v7"></a>
+### 28/12/2026 — Working V7: age × training load added to the injury model
+
+V6 followed V5 (script by Liri with Codex, branch `report-v6`). The group then
+suggested improvements to V6. Zack requested one combined plan and a V7 that
+carries it out. Claude checked the suggested statistics against the data and
+made the changes. **V7 is a draft for the group to re-mark.** All values
+below are from the V7 script.
+
+**Q1 model.** `injured ~ age * training_load + prev_injuries`. This replaces
+the additive `04b` model in the report. The weekly scripts and the earlier
+entries still describe the additive model.
+
+- **Why.** The group's improvement lists pointed out that V6 had not tested the
+  age × training load interaction. It improves the fit: p < 0.001, and AIC
+  falls from 547.3 to 535.3. It was found while checking the first model,
+  not planned in advance, and the report says so.
+- **Robustness.** It holds without load-1 players, without players aged 18
+  or under, and without Grantwick.
+- **What changes.** Load no longer has one odds ratio for everyone. Per extra
+  load level it is 0.71 (0.47–1.07) at age 20, 1.24 (0.99–1.56) at 25 and
+  2.17 (1.54–3.05) at 30. Each previous injury is 1.69 (1.41–2.03).
+- **Alternative considered.** Adding load × previous injuries as well was
+  borderline (p = 0.061), so it was left out.
+- **Fit.** The simulation check still shows a mismatch with 10 risk groups
+  (p = 0.015), but not with 5 or 20 (p = 0.737 and 0.155). Risks for the
+  lowest-risk players are probably too low. The report keeps that warning.
+- **Ashford.** 4 injuries among 25 players, against 4.05 expected.
+
+**Q2 and Q3.** Both are kept, and each has its own job. Q2 asks whether home
+advantage was seen in scoring, conceding or both. Q3 asks whether it changed
+results. The report says that they use the same 46 matches. As a cross-check,
+the Q2 goal models imply a 62% home and 27% away chance of winning against
+the 12th-ranked side, against 64% and 26% from the Q3 model.
+
+**Proportional odds.** Likelihood-ratio test against a model with separate
+venue and rank effects at each cut-off: 2.59 on 2 df, p = 0.274. This is a
+nested comparison, unlike the earlier one with the multinomial model. With few
+draws it has little power.
+
+**9,999 simulations.** The count stays in the text. Leaving it only in the
+code was considered. The p-value is (1 + count) / (9,999 + 1), so 9,999 runs
+give a round denominator of 10,000.
