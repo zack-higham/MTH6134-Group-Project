@@ -12,7 +12,7 @@ We met on Mondays from 11:00 to 14:00 to discuss progress and divide the work. W
 
 *Recorded by Liri on 19/12/2026.*
 
-From around 7 December we stopped splitting the work into weekly tasks and built the final report together, so there are fewer commits from this point. We met in the QMUL library to draft, discuss, edit, list improvements and carry them out, with an informed but non-specialist reader in mind. We met on most Mondays and on Friday 18 December, and arranged the meetings on WhatsApp.
+From around 7 December we stopped splitting the work into weekly tasks and built the final report together, so there are fewer commits from this point. We met in the QMUL library to draft, discuss, edit, list improvements and carry them out, with an informed but non-specialist reader in mind. We usually met on Mondays, and also on Friday 18 December, and arranged the meetings on WhatsApp.
 
 *Recorded by Zack on 28/12/2026.*
 
