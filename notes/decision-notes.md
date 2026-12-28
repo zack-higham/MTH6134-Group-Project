@@ -1408,8 +1408,9 @@ is still 4 pages. **V5 is a draft for the group to review.**
   report does not claim that either scoring or conceding contributed more.
 - **Choice of questions.** The introduction now says why the three questions
   were chosen. Claude's first wording gave reasons that the group had not
-  recorded, so Zack asked for it to match the project's records. The reason
-  to use is the one [agreed on 7 December](#three-questions).
+  recorded, so Zack asked for it to match the project's records. It now
+  gives the reason [agreed on 7 December](#three-questions): sufficient data
+  and content, with other candidates turned down for lack of enough to say.
 - **Conclusions.** Now restate the main findings with numbers and list the
   limitations.
 - **Code.** The report script gained about 20 lines that calculate the new
