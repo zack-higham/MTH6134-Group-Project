@@ -91,7 +91,7 @@ ordinal / contingency-table / matched-pairs models.
 | Binary benchmark | `04e` and `05c`. Away OR 0.205 (0.050–0.723). Rank evidence depends on match 27. | Profile table refreshed 19/12 |
 | Ordinal model | `09a`: `polr(result ~ home_away + opponent_rank)`; away OR (better result) 0.190 (0.052–0.625), rank OR 1.125 (1.030–1.240) per place; no interaction (p = 0.60); ordinal AIC 90.87 vs nominal 93.11, with descriptive cumulative-logit checks; grouped fit X² 4.65, ~8 df; 8–0 not influential; v rank 12, P(W) 0.64 home v 0.26 away. Figure 3 and Table 3 saved | Done (Zack, 26/11) |
 | Matched pairs | `09c` odds ratio 0.273. Exact paired interval 0.049–1.032, p = 0.0574. | Vish’s model with exact inference added 19/12 |
-| **Matched pairs** | `09b` proposed a 3 × 3 symmetry suite. The paired sign test answers a different question. | Group to review |
+| **Matched pairs** | `09b` proposed a 3 × 3 symmetry suite. The paired sign test answers a different question. | No `09b` script. The report uses the paired sign test and the exact paired win test |
 
 ### Considered but not chosen (keep in workspace; mention briefly or not at all)
 - **Minutes played** (`02`, `05d_minutes`): R² = 0.28, dominated by position; the

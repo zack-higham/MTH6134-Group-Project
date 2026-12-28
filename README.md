@@ -69,7 +69,7 @@ All code is base R, except `01b_explore_matches.R` and `04b_injury_model_selecti
 - [x] Week 5 — Residuals and diagnostics (05a, 05b, 05c, both 05d, 05e done)
 - [ ] Week 6 — Scoring in 05e/06b, contingency tables in 06d/06e. Conceding is analysed in the report script (see decision notes, 28/12). No standalone 06a.
 - [x] Week 8 — Contingency tables I (06d, 06e, 08a, 08d)
-- [ ] Week 9 — 09a, 09c and 09d complete. Exact paired win check in 09c. Confirm whether to retain the proposed 09b square-table extension.
+- [ ] Week 9 — 09a, 09c and 09d complete. Exact paired win check in 09c. The proposed 09b square-table extension has no script and isn't in the report.
 - [x] Week 10 — Specialised models: censored minutes model (`10b`) not needed, as minutes isn't one of the three questions agreed on 7 December
 - [x] Week 11 — GLMMs for injury by club (11a) and goals by opponent (11b)
 - [x] Week 12 — Three questions agreed on 7 December (see decision notes). Report drafting under way on Overleaf

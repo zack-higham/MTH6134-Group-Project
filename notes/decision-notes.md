@@ -1215,13 +1215,16 @@ done here because goals conceded (06a) is Liha's and not yet modelled.
 **Why.** We had sufficient data and content to answer each of these.
 
 **Alternatives considered.** We turned down the other questions because there
-was not enough to say about them. The other candidates on our list were:
+was not enough to say about them. The other candidates, with the points noted
+in our list of options (30/11), were:
 
-- what is associated with minutes played (`02`, `05d_minutes`), so the
-  censored model `10b` was not needed for the report
-- whether injury risk differs by playing position (`08a`)
-- whether results are better at home than away against the same opponent.
-  The report uses this comparison as a check within questions 2 and 3.
+- **Minutes played** (`02`, `05d_minutes`): mainly a position story, and it
+  would need a censored model to be done properly. `10b` was therefore not
+  needed for the report.
+- **Injury risk by playing position** (`08a`): quick to answer, but probably
+  too simple to stand alone. It could sit inside question 1.
+- **Home v away against the same opponent** (`09c`, `09d`): could be a check
+  inside question 2 or 3, which is how the report uses it.
 
 <a id="working-v3"></a>
 ### 18/12/2026 — Working V3 on Overleaf
@@ -1364,7 +1367,8 @@ analyses and the state of the files on their respective dates.
 ### 28/12/2026 — Goals conceded: model used in the report
 
 *Written up by Zack (with Claude) from the report script. The model is part
-of the group's Overleaf draft. There is no separate `06a` script.*
+of the group's Overleaf draft. The earliest copy on record is the group draft
+of 15/12 (see who-did-what). There is no separate `06a` script.*
 
 **Model.** `goals_conceded ~ home_away + opponent_rank`, Poisson with log
 link, the same form as goals scored (`06b`).
@@ -1402,12 +1406,10 @@ is still 4 pages. **V5 is a draft for the group to review.**
 - **Method for those intervals.** Percentile bootstrap, 49,999 resamples of
   whole opponents, so that each home and away pair stays together. The
   report does not claim that either scoring or conceding contributed more.
-- **Choice of questions.** The introduction now gives reasons: the questions
-  inform decisions the club controls, allow model selection and need three
-  different models. Minutes played was left out because it mainly reflects
-  position. Claude drafted this wording. The reason recorded when the questions were
-  [agreed on 7 December](#three-questions) was sufficient data and content.
-  **Group to confirm the V5 wording.**
+- **Choice of questions.** The introduction now says why the three questions
+  were chosen. Claude's first wording gave reasons that the group had not
+  recorded, so Zack asked for it to match the project's records. The reason
+  to use is the one [agreed on 7 December](#three-questions).
 - **Conclusions.** Now restate the main findings with numbers and list the
   limitations.
 - **Code.** The report script gained about 20 lines that calculate the new
