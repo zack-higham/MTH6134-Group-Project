@@ -486,9 +486,10 @@ par_report()
 for (venue in o_home) {
   pr <- predict(ordinal, nd(venue, rank_values), type = "probs")
   matplot(rank_values, pr, type = "l", lwd = 2, lty = 1:3, col = palette,
-          xlab = "Opponent rank", ylab = "Probability", ylim = c(0, 1.36),
+          xlab = "Opponent rank", ylab = "", ylim = c(0, 1.36),
             yaxs = "i", yaxt = "n",
           main = venue)
+  mtext("Probability", side = 2, line = 3.05, las = 0)
   axis(2, at = c(0, .5, 1), labels = c("0%", "50%", "100%"))
   observed <- matches[matches$home_away == venue, ]
   centres <- tapply(observed$opponent_rank, observed$rank_band, mean)
