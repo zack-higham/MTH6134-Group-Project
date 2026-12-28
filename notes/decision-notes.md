@@ -1198,6 +1198,34 @@ done here because goals conceded (06a) is Liha's and not yet modelled.
 
 ## Week 12 and report preparation
 
+<a id="three-questions"></a>
+### 07/12/2026 — The three report questions (group)
+
+*Recorded by Zack on 28/12/2026.*
+
+**Decision.** All five of us agreed the three questions on Monday 7 December:
+
+1. **Injury risk.** Which player characteristics are associated with injury
+   risk, and does risk vary between clubs beyond them?
+2. **Ashford's goals.** Is the home advantage about scoring more, conceding
+   less, or both, and how does it depend on opponent strength?
+3. **Ashford's results.** How do venue and opponent strength shift the
+   chances of winning, drawing and losing?
+
+**Why.** We had sufficient data and content to answer each of these.
+
+**Alternatives considered.** We turned down the other questions because there
+was not enough to say about them. The other candidates, with the points noted
+in our list of options (30/11), were:
+
+- **Minutes played** (`02`, `05d_minutes`): mainly a position story, and it
+  would need a censored model to be done properly. `10b` was therefore not
+  needed for the report.
+- **Injury risk by playing position** (`08a`): quick to answer, but probably
+  too simple to stand alone. It could sit inside question 1.
+- **Home v away against the same opponent** (`09c`, `09d`): could be a check
+  inside question 2 or 3, which is how the report uses it.
+
 <a id="working-v3"></a>
 ### 18/12/2026 — Working V3 on Overleaf
 
@@ -1334,3 +1362,154 @@ analyses and the state of the files on their respective dates.
   scripts ran in a fresh session without an outputs folder and separately
   with empty output folders. An isolated deliberate failure confirmed that
   the runner continues through the remaining scripts and returns an error.
+
+<a id="goals-conceded"></a>
+### 28/12/2026 — Goals conceded: model used in the report
+
+*Written up by Zack (with Claude) from the report script. The model is part
+of the group's Overleaf draft. The earliest copy on record is the group draft
+of 15/12 (see who-did-what). There is no separate `06a` script.*
+
+**Model.** `goals_conceded ~ home_away + opponent_rank`, Poisson with log
+link, the same form as goals scored (`06b`).
+
+- **Selection.** No evidence of a venue × rank interaction (p = 0.715). Rank
+  (p = 0.027) is kept. Venue is borderline (p = 0.050) and is also
+  kept. Log rank has a slightly lower AIC (100.79 v
+  101.85) and leaves the venue estimate unchanged. Linear rank is used.
+- **Results (95% CI).** Away v home rate ratio 1.923 (1.001–3.875): at the
+  same opponent rank, Ashford conceded nearly twice as often away. Each place
+  lower in the table: 0.949 (0.905–0.994), about 5% fewer conceded.
+- **Paired check.** Within the same opponents the ratio is again 1.923, but
+  the interval includes 1 (0.947–4.093). The evidence on conceding is weaker
+  than the evidence on scoring.
+- **Fit.** Pearson dispersion 0.57: conceded goals vary less than a Poisson
+  model assumes, so its intervals are probably wider than necessary. Largest
+  Cook's distance 0.06.
+
+<a id="working-v5"></a>
+### 28/12/2026 — Working V5: changes from V4
+
+Zack requested V5 after having V4 marked against the brief. Claude made the
+edits. The models, figures and all V4 values are unchanged, and the narrative
+is still 4 pages. **V5 is a draft for the group to review.**
+
+- **Figures S1 and S2 stay in the appendix.** Removing them was considered,
+  to avoid a possible fifth page. The QM+ guidance allows one or two
+  supplementary diagnostic plots outside the page limit, provided the main
+  text describes and interprets them. V5 adds a sentence on each: the other
+  nine risk groups are within 1.35 standard deviations (S1), and no match
+  other than the 8–0 has a Cook's distance above 0.08 (S2).
+- **Executive summary.** Now gives 95% intervals. The home advantage is 1.39
+  goals per game in goal difference (0.70 to 2.13): 0.87 more scored (0.30 to
+  1.48) and 0.52 fewer conceded (0.13 to 0.91).
+- **Method for those intervals.** Percentile bootstrap, 49,999 resamples of
+  whole opponents, so that each home and away pair stays together. The
+  report does not claim that either scoring or conceding contributed more.
+- **Choice of questions.** The introduction now says why the three questions
+  were chosen. Claude's first wording gave reasons that the group had not
+  recorded, so Zack asked for it to match the project's records. It now
+  gives the reason [agreed on 7 December](#three-questions): sufficient data
+  and content, with other candidates turned down for lack of enough to say.
+- **Conclusions.** Now restate the main findings with numbers and list the
+  limitations.
+- **Code.** The report script gained about 20 lines that calculate the new
+  values.
+
+<a id="working-v7"></a>
+### 28/12/2026 — Working V7: age × training load added to the injury model
+
+V6 followed V5 (script by Liri with Codex, branch `report-v6`). The group then
+suggested improvements to V6. Zack requested one combined plan and a V7 that
+carries it out. Claude checked the suggested statistics against the data and
+made the changes. **V7 is a draft for the group to re-mark.** All values
+below are from the V7 script.
+
+**Q1 model.** `injured ~ age * training_load + prev_injuries`. This replaces
+the additive `04b` model in the report. The weekly scripts and the earlier
+entries still describe the additive model.
+
+- **Why.** The group's improvement lists pointed out that V6 had not tested the
+  age × training load interaction. It improves the fit: p < 0.001, and AIC
+  falls from 547.3 to 535.3. It was found while checking the first model,
+  not planned in advance, and the report says so.
+- **Robustness.** It holds without load-1 players, without players aged 18
+  or under, and without Grantwick.
+- **What changes.** Load no longer has one odds ratio for everyone. Per extra
+  load level it is 0.71 (0.47–1.07) at age 20, 1.24 (0.99–1.56) at 25 and
+  2.17 (1.54–3.05) at 30. Each previous injury is 1.69 (1.41–2.03).
+- **Alternative considered.** Adding load × previous injuries as well was
+  borderline (p = 0.061), so it was left out.
+- **Fit.** The simulation check still shows a mismatch with 10 risk groups
+  (p = 0.015), but not with 5 or 20 (p = 0.737 and 0.155). Risks for the
+  lowest-risk players are probably too low. The report keeps that warning.
+- **Ashford.** 4 injuries among 25 players, against 4.05 expected.
+
+**Q2 and Q3.** Both are kept, and each has its own job. Q2 asks whether home
+advantage was seen in scoring, conceding or both. Q3 asks whether it changed
+results. The report says that they use the same 46 matches. As a cross-check,
+the Q2 goal models imply a 62% home and 27% away chance of winning against
+the 12th-ranked side, against 64% and 26% from the Q3 model.
+
+**Proportional odds.** Likelihood-ratio test against a model with separate
+venue and rank effects at each cut-off: 2.59 on 2 df, p = 0.274. This is a
+nested comparison, unlike the earlier one with the multinomial model. With few
+draws it has little power.
+
+**9,999 simulations.** The count stays in the text. Leaving it only in the
+code was considered. The p-value is (1 + count) / (9,999 + 1), so 9,999 runs
+give a round denominator of 10,000.
+
+<a id="working-v8"></a>
+### 28/12/2026 — Working V8: corrections, question justification and exploration
+
+V7 was marked against the brief with Claude. Zack then asked for V8, and
+Claude made the changes. **V8 is a draft for the group to check.** All values
+are from the V8 `analysis.R`.
+
+**Base.** V8 is built on V7, not V6. V6 leaves out the age × training load
+interaction (p = 0.0002, AIC 547.3 to 535.3). Three things V6 did better were
+brought back: the linear v log rank comparison, the dispersion for both goal
+models, and why the 12–3 and 11–3 paired splits differ.
+
+**Error corrected.** V7 said no single player moved any odds ratio by over
+2.1%. Its code only left out the player with the largest Cook's distance. V8
+refits the model without each of the 620 players in turn. The largest change is
+6.2% (load at age 20, player in row 238). At age 30 it is 5.1%. The interval
+for load at age 25 (0.99–1.56) is borderline and excludes 1 in 19 of the 620
+refits. No other interval changes whether it includes 1. The result was
+confirmed with a separate calculation outside R.
+
+**Question justification.** The report now argues that each question is useful
+to the club, supported by the data, and not settled by simple averages. This is
+the case for the questions as presented in the report. It is not a record of
+the discussion on 7 December, which is [logged separately](#three-questions).
+
+**Exploration.** New Figure 1 (injury rates by age, load and history; goal
+counts by venue), a comparison of injured and uninjured players on every
+measured characteristic, and points by opponent rank band in Table 1.
+
+**Injury model.**
+- Same model as V7: `injured ~ age * training_load + prev_injuries`.
+- All 15 two-way interactions were tested. Only age × load survives a
+  Bonferroni correction (corrected p = 0.004). Position × age (p = 0.011) and
+  age × BMI (p = 0.020) do not.
+- Load × previous injuries was left out again (LRT p = 0.061) but is now
+  reported as a sensitivity check. It lowers AIC to 533.8 and removes the
+  mismatch with 10 risk groups (p = 0.015 to 0.58). Risk at age 30 and load 5
+  stays at 55%.
+- The example player is now 30, not 32. Nobody aged 32 trained at load 5.
+
+**Goals conceded.** The V7 fit check (p = 0.976) only looked for too much
+variation. Conceding varies less than Poisson assumes: 0.4% of simulated
+datasets had a dispersion as low as 0.57.
+
+**Results.** The paired tests differ by one opponent (home draw, away loss),
+not because too few pairs were informative. Causal wording was removed.
+
+**Appendix.** Figure S2 now shows Cook's distance only, as the text never used
+the leverage panel.
+
+**Carried over from V7.** The 9,999-simulation count is still in the text. The
+load odds ratio at age 30 is still 2.17, with an interval of 1.56–3.08 in V8
+against 1.54–3.05 in V7.

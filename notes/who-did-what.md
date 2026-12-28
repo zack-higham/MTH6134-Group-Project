@@ -12,6 +12,10 @@ We met on Mondays from 11:00 to 14:00 to discuss progress and divide the work. W
 
 *Recorded by Liri on 19/12/2026.*
 
+From around 7 December we stopped splitting the work into weekly tasks and built the final report together, so there are fewer commits from this point. We met in the QMUL library to draft, discuss, edit, list improvements and carry them out, with an informed but non-specialist reader in mind. We usually met on Mondays, and also on Friday 18 December, and arranged the meetings on WhatsApp.
+
+*Recorded by Zack on 28/12/2026.*
+
 ## Week 2–3
 
 | Date | Member | Work done | Files |
@@ -92,11 +96,21 @@ We met on Mondays from 11:00 to 14:00 to discuss progress and divide the work. W
 ## Week 12+ - Final Writeup
 | Date | Member | Work done | Files |
 |---|---|---|---|
+| 07/12/2026 | All | Met and agreed the three report questions: injury risk, Ashford's goals and Ashford's results *(recorded by Zack, 28/12)* | [decision notes](decision-notes.md#three-questions) |
 | 08/12/2026 | Vish | Compiled a first draft of the final project on Overleaf, including choosing the most useful R outputs that can be used as figures.
 | 15/12/2026 | Liri | Coordinated an alternative group draft and requested a self-contained R appendix. Codex helped collate the group’s code, reformat the report and test the appendix. | Overleaf, `MTH6134-overleaf-candidate` |
+| 16/12/2026 | Zack | Had the Overleaf draft marked against the brief, using Claude, and requested a group email setting out six improvements, with example wording. Claude did the marking and drafted the email. Zack sent it to the group on 19/12 | Overleaf draft (16/12 version) |
 | 17/12/2026 | Vish | Added missing models such as Age^2 and pairwise interactions (to the Appendix). 
 | 18/12/2026 | Liri | Requested a separate V3 for group review to preserve Vish’s V2. Specified that a marker should be able to run the appendix from the PDF and shared data. Codex prepared the revisions and ran the checks using the group’s analyses. | Overleaf, `MTH6134 Working V3` (Tables 1–6, Figures S1–S2 and R appendix), [decision notes](decision-notes.md#working-v3) |
 | 18/12/2026 | All | Met up to discuss the report structure, key data that needed adding and other parts which could be omitted or simplified. Re ran the R code from the appendix to ensure all the updates are reproducible and suitable. Agreed on next steps and potential iterations for further updates. 
 | 19/12/2026 | Liri | Followed up the open Grantwick query from 26/11 for the grouped diagnostics. Codex traced the mismatch, corrected both grouped models and ran the checks recorded in the decision notes. | `code/05d_grouped_diagnostics.R`, [residual checks](decision-notes.md#grouped-residuals) |
 | 19/12/2026 | Liri | Requested a reproducibility review across the group’s weekly scripts. Codex corrected and tested the code, outputs and notes, including the conditional fit check for Liri’s paired goals analysis. Original model and script contributions remain with their respective authors. | [Changes and tests](decision-notes.md#dec19-review), `run_all.R`, `code/` and `outputs/` |
 | 19/12/2026 | Liri | Liri proposed a complete, editable draft in the group chat and requested a separate V4 so the team could compare it with V3. Liri asked for the R appendix to be tested from the exported PDF. Codex revised the group’s analyses and wording, then reproduced all 141 saved values and five figures from the PDF code and the two course datasets. | Overleaf, `MTH6134 Working V4` (pages 1–5 and R appendix on pages 6–19) |
+| 19/12/2026 | Vish | Added the report's full R script to the repo so readers of the PDF can find and run it. The file is overwritten with each new version of the report *(row added by Zack from the commit history, 28/12; Vish to check)* | `Reproducible report file.R` (added as `analysis.R`, same day renamed) |
+| 28/12/2026 | Zack | Had Working V4 marked against the brief, using Claude, and requested Working V5 from the V4 source. Decided to keep Figures S1 and S2 in the appendix after checking the QM+ guidance. Claude wrote the V5 text and code changes, reran the script and checked that the V4 values were unchanged | `MTH6134 Working V5`, [decision notes](decision-notes.md#working-v5) |
+| 28/12/2026 | Liri | Added the Working V6 script, based on the group's V5 analysis: quasi-Poisson sensitivity check for goals conceded, both ordinal cut-offs and calibration rates. Prepared and tested with Codex *(row added by Zack from the commit history, 28/12; Liri to check)* | Branch `report-v6`: `Reproducible report files.R` (first added as `analysis.R`, commits `9c7fa6c`, `0408600`, `7e5eb5b`) |
+| 28/12/2026 | All | Suggested improvements to Working V6, which Zack shared as one combined list *(recorded by Zack, 28/12)* | [decision notes](decision-notes.md#working-v7) |
+| 28/12/2026 | Zack | Requested one plan combining the V6 improvements without overlap, then Working V7 from the V6 source. Decided to keep the 9,999-simulation count in the text. Claude checked the suggested statistics against the data, wrote the plan and made the V7 code, figure and text changes | `MTH6134 Working V7`, [decision notes](decision-notes.md#working-v7) |
+| 28/12/2026 | Zack | Had Working V7 marked against the brief, using Claude, and requested Working V8, then had V8 marked. Claude made the V8 code, figure and text changes, including a correction to the V7 influence check | `MTH6134 Working V8`, [decision notes](decision-notes.md#working-v8) |
+| 28/12/2026 | Group | Met for a final review and polish of the report *(recorded by Zack, 28/12)* | Overleaf |
+| 28/12/2026 | Zack | Requested an update of the project records. Claude wrote up the goals-conceded model, V5 and V7 in decision notes, copied in the V8 entry, added the 19/12 row for Vish and the 28/12 row for Liri above and brought project status and README up to date | `notes/`, `README.md` |

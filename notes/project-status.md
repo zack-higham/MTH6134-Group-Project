@@ -1,10 +1,31 @@
 # MTH6134 Group Project — Final Submission Plan and Status
 
-*Plan dated 26/11/2026 (week 10). Grouped residuals and 11a updated 19/12/2026. From now on we work towards the final
+*Plan dated 26/11/2026 (week 10). Grouped residuals and 11a updated 19/12/2026. Section 0 updated 28/12/2026. From now on we work towards the final
 submission, not the weekly lab topics. Deadline: **23:59, Wed 6 January 2027**
 (QM+). Lecturer workspace check: **week 11**.*
 
-## 0. Where we are on 19/12
+## 0. Where we are on 28/12
+
+- **Report:** the latest draft is [Working V8](decision-notes.md#working-v8),
+  built from V7 on 28/12. The narrative is 4 pages, with Figures S1 and S2 and
+  the R code in the appendix. The group still needs to agree the final version.
+- **Injury model:** since V7 the report adds an age × training load interaction to the `04b`
+  model. Section 2 below describes the additive model from the weekly scripts.
+- **Questions:** the three questions in section 2 were
+  [agreed by the whole group on 7 December](decision-notes.md#three-questions).
+- **Report script:** the root of `main` has the V4 version
+  (`Reproducible report file.R`). The V6 version is on the `report-v6` branch
+  as `Reproducible report files.R`. The V7 and V8 `analysis.R` are not in
+  the repo yet, and page 5 of V8 sends the marker here for it. Keep only the agreed version on `main`, named as the report names it.
+- **Goals conceded:** modelled in the report and now written up in
+  [decision notes](decision-notes.md#goals-conceded). No separate `06a`.
+- **Full names** are in the report since V4.
+- **Before 6 January:** agree the final version, save the report PDF and
+  source in `reports/`, check the draft Group Contribution Summary
+  (each member their own entry), and choose who
+  uploads each of the two group PDFs.
+
+### Earlier position, 19/12
 
 - The [reproducibility review](decision-notes.md#dec19-review) resolved
   the earlier 05c and grouped residual discrepancies. The 28 numbered
@@ -32,7 +53,7 @@ presentation and code 20 (reproducibility counts here), choice of questions 15,
 exploratory analysis 15.
 **Individual report marks:** analysis 50, feedback reflection 25, AI reflection 25.
 
-## 2. The three questions (proposed 23/11; group to confirm and log in decision-notes)
+## 2. The three questions (proposed 23/11, agreed by the group 07/12)
 
 Selection logic (worth putting in the report's intro, since choice of questions
 is 15 marks): each question is relevant to the client (Ashford United), has
@@ -73,7 +94,7 @@ ordinal / contingency-table / matched-pairs models.
 | Binary benchmark | `04e` and `05c`. Away OR 0.205 (0.050–0.723). Rank evidence depends on match 27. | Profile table refreshed 19/12 |
 | Ordinal model | `09a`: `polr(result ~ home_away + opponent_rank)`; away OR (better result) 0.190 (0.052–0.625), rank OR 1.125 (1.030–1.240) per place; no interaction (p = 0.60); ordinal AIC 90.87 vs nominal 93.11, with descriptive cumulative-logit checks; grouped fit X² 4.65, ~8 df; 8–0 not influential; v rank 12, P(W) 0.64 home v 0.26 away. Figure 3 and Table 3 saved | Done (Zack, 26/11) |
 | Matched pairs | `09c` odds ratio 0.273. Exact paired interval 0.049–1.032, p = 0.0574. | Vish’s model with exact inference added 19/12 |
-| **Matched pairs** | `09b` proposed a 3 × 3 symmetry suite. The paired sign test answers a different question. | Group to review |
+| **Matched pairs** | `09b` proposed a 3 × 3 symmetry suite. The paired sign test answers a different question. | No `09b` script. The report uses the paired sign test and the exact paired win test |
 
 ### Considered but not chosen (keep in workspace; mention briefly or not at all)
 - **Minutes played** (`02`, `05d_minutes`): R² = 0.28, dominated by position; the
