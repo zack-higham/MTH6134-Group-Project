@@ -1,5 +1,5 @@
 # Reproduce the Ashford United V6 report from the two shared CSVs.
-# Run from the project root with Rscript --vanilla analysis.R.
+# Run with Rscript --vanilla "Reproducible report files.R" from the project root.
 # Required packages: lme4, MASS, nnet and survival.
 required_files <- file.path("data", c("league_players.csv",
   "ashford_matches.csv"))
