@@ -1459,3 +1459,57 @@ draws it has little power.
 **9,999 simulations.** The count stays in the text. Leaving it only in the
 code was considered. The p-value is (1 + count) / (9,999 + 1), so 9,999 runs
 give a round denominator of 10,000.
+
+<a id="working-v8"></a>
+### 28/12/2026 — Working V8: corrections, question justification and exploration
+
+V7 was marked against the brief with Claude. Zack then asked for V8, and
+Claude made the changes. **V8 is a draft for the group to check.** All values
+are from the V8 `analysis.R`.
+
+**Base.** V8 is built on V7, not V6. V6 leaves out the age × training load
+interaction (p = 0.0002, AIC 547.3 to 535.3). Three things V6 did better were
+brought back: the linear v log rank comparison, the dispersion for both goal
+models, and why the 12–3 and 11–3 paired splits differ.
+
+**Error corrected.** V7 said no single player moved any odds ratio by over
+2.1%. Its code only left out the player with the largest Cook's distance. V8
+refits the model without each of the 620 players in turn. The largest change is
+6.2% (load at age 20, player in row 238). At age 30 it is 5.1%. The interval
+for load at age 25 (0.99–1.56) is borderline and excludes 1 in 19 of the 620
+refits. No other interval changes whether it includes 1. The result was
+confirmed with a separate calculation outside R.
+
+**Question justification.** The report now argues that each question is useful
+to the club, supported by the data, and not settled by simple averages. This is
+the case for the questions as presented in the report. It is not a record of
+the discussion on 7 December, which is [logged separately](#three-questions).
+
+**Exploration.** New Figure 1 (injury rates by age, load and history; goal
+counts by venue), a comparison of injured and uninjured players on every
+measured characteristic, and points by opponent rank band in Table 1.
+
+**Injury model.**
+- Same model as V7: `injured ~ age * training_load + prev_injuries`.
+- All 15 two-way interactions were tested. Only age × load survives a
+  Bonferroni correction (corrected p = 0.004). Position × age (p = 0.011) and
+  age × BMI (p = 0.020) do not.
+- Load × previous injuries was left out again (LRT p = 0.061) but is now
+  reported as a sensitivity check. It lowers AIC to 533.8 and removes the
+  mismatch with 10 risk groups (p = 0.015 to 0.58). Risk at age 30 and load 5
+  stays at 55%.
+- The example player is now 30, not 32. Nobody aged 32 trained at load 5.
+
+**Goals conceded.** The V7 fit check (p = 0.976) only looked for too much
+variation. Conceding varies less than Poisson assumes: 0.4% of simulated
+datasets had a dispersion as low as 0.57.
+
+**Results.** The paired tests differ by one opponent (home draw, away loss),
+not because too few pairs were informative. Causal wording was removed.
+
+**Appendix.** Figure S2 now shows Cook's distance only, as the text never used
+the leverage panel.
+
+**Carried over from V7.** The 9,999-simulation count is still in the text. The
+load odds ratio at age 30 is still 2.17, with an interval of 1.56–3.08 in V8
+against 1.54–3.05 in V7.

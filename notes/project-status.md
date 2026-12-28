@@ -6,22 +6,23 @@ submission, not the weekly lab topics. Deadline: **23:59, Wed 6 January 2027**
 
 ## 0. Where we are on 28/12
 
-- **Report:** the latest draft is [Working V7](decision-notes.md#working-v7),
-  built from V6 on 28/12. The narrative is 4 pages, with Figures S1 and S2 and
-  the R code in the appendix. The group still needs to re-mark and agree it.
-- **Injury model:** V7 adds an age × training load interaction to the `04b`
+- **Report:** the latest draft is [Working V8](decision-notes.md#working-v8),
+  built from V7 on 28/12. The narrative is 4 pages, with Figures S1 and S2 and
+  the R code in the appendix. The group still needs to agree the final version.
+- **Injury model:** since V7 the report adds an age × training load interaction to the `04b`
   model. Section 2 below describes the additive model from the weekly scripts.
 - **Questions:** the three questions in section 2 were
   [agreed by the whole group on 7 December](decision-notes.md#three-questions).
 - **Report script:** the root of `main` has the V4 version
   (`Reproducible report file.R`). The V6 version is on the `report-v6` branch
-  as `Reproducible report files.R`. The V7 `analysis.R` is not in the repo
-  yet. Keep only the agreed version on `main`, named as the report names it.
+  as `Reproducible report files.R`. The V7 and V8 `analysis.R` are not in
+  the repo yet, and page 5 of V8 sends the marker here for it. Keep only the agreed version on `main`, named as the report names it.
 - **Goals conceded:** modelled in the report and now written up in
   [decision notes](decision-notes.md#goals-conceded). No separate `06a`.
 - **Full names** are in the report since V4.
 - **Before 6 January:** agree the final version, save the report PDF and
-  source in `reports/`, write the Group Contribution Summary, and choose who
+  source in `reports/`, check the draft Group Contribution Summary
+  (each member their own entry), and choose who
   uploads each of the two group PDFs.
 
 ### Earlier position, 19/12
