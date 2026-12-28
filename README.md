@@ -60,13 +60,14 @@ All code is base R, except `01b_explore_matches.R` and `04b_injury_model_selecti
 | `11b_goals_opponent_glmm.R` | 11 | Poisson GLMM for goals scored with a random opponent effect; boundary LRT v the GLM; comparison with 06b and 09d (Zack) |
 | `drafts/` | 2 | Superseded drafts, kept but not run |
 | `run_all.R` (project root) | — | Runs all scripts in order and reports failures |
+| `Reproducible report file.R` (project root) | 12+ | Single script that reproduces every number and figure in the group report (currently Working V4). Not part of `run_all.R` |
 
 ## Weekly progress
 - [x] Week 2 — Exploration + normal linear regression
 - [x] Week 3 — Responses vs explanatory variables
 - [x] Week 4 — Binomial regression
 - [x] Week 5 — Residuals and diagnostics (05a, 05b, 05c, both 05d, 05e done)
-- [ ] Week 6 — Scoring in 05e/06b, contingency tables in 06d/06e. Conceding is analysed in Working V3. No standalone 06a.
+- [ ] Week 6 — Scoring in 05e/06b, contingency tables in 06d/06e. Conceding is analysed in the report script (see decision notes, 28/12). No standalone 06a.
 - [x] Week 8 — Contingency tables I (06d, 06e, 08a, 08d)
 - [ ] Week 9 — 09a, 09c and 09d complete. Exact paired win check in 09c. Confirm whether to retain the proposed 09b square-table extension.
 - [ ] Week 10 — Specialised models: censored minutes model (`10b`) proposed to drop, as minutes isn't one of the three proposed questions (group to confirm and log)

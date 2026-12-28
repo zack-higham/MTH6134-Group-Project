@@ -1334,3 +1334,54 @@ analyses and the state of the files on their respective dates.
   scripts ran in a fresh session without an outputs folder and separately
   with empty output folders. An isolated deliberate failure confirmed that
   the runner continues through the remaining scripts and returns an error.
+
+<a id="goals-conceded"></a>
+### 28/12/2026 — Goals conceded: model used in the report
+
+*Written up by Zack (with Claude) from the report script. The model is part
+of the group's Overleaf draft. There is no separate `06a` script.*
+
+**Model.** `goals_conceded ~ home_away + opponent_rank`, Poisson with log
+link, the same form as goals scored (`06b`).
+
+- **Selection.** No evidence of a venue × rank interaction (p = 0.715). Rank
+  (p = 0.027) is kept. Venue is borderline (p = 0.050) and is also
+  kept. Log rank has a slightly lower AIC (100.79 v
+  101.85) and leaves the venue estimate unchanged. Linear rank is used.
+- **Results (95% CI).** Away v home rate ratio 1.923 (1.001–3.875): at the
+  same opponent rank, Ashford conceded nearly twice as often away. Each place
+  lower in the table: 0.949 (0.905–0.994), about 5% fewer conceded.
+- **Paired check.** Within the same opponents the ratio is again 1.923, but
+  the interval includes 1 (0.947–4.093). The evidence on conceding is weaker
+  than the evidence on scoring.
+- **Fit.** Pearson dispersion 0.57: conceded goals vary less than a Poisson
+  model assumes, so its intervals are probably wider than necessary. Largest
+  Cook's distance 0.06.
+
+<a id="working-v5"></a>
+### 28/12/2026 — Working V5: changes from V4
+
+Zack requested V5 after having V4 marked against the brief. Claude made the
+edits. The models, figures and all V4 values are unchanged, and the narrative
+is still 4 pages. **V5 is a draft for the group to review.**
+
+- **Figures S1 and S2 stay in the appendix.** Removing them was considered,
+  to avoid a possible fifth page. The QM+ guidance allows one or two
+  supplementary diagnostic plots outside the page limit, provided the main
+  text describes and interprets them. V5 adds a sentence on each: the other
+  nine risk groups are within 1.35 standard deviations (S1), and no match
+  other than the 8–0 has a Cook's distance above 0.08 (S2).
+- **Executive summary.** Now gives 95% intervals. The home advantage is 1.39
+  goals per game in goal difference (0.70 to 2.13): 0.87 more scored (0.30 to
+  1.48) and 0.52 fewer conceded (0.13 to 0.91).
+- **Method for those intervals.** Percentile bootstrap, 49,999 resamples of
+  whole opponents, so that each home and away pair stays together. The
+  report does not claim that either scoring or conceding contributed more.
+- **Choice of questions.** The introduction now gives reasons: the questions
+  inform decisions the club controls, allow model selection and need three
+  different models. Minutes played was left out because it mainly reflects
+  position. Claude drafted this wording. **Group to confirm it.**
+- **Conclusions.** Now restate the main findings with numbers and list the
+  limitations.
+- **Code.** The report script gained about 20 lines that calculate the new
+  values.

@@ -1,10 +1,25 @@
 # MTH6134 Group Project — Final Submission Plan and Status
 
-*Plan dated 26/11/2026 (week 10). Grouped residuals and 11a updated 19/12/2026. From now on we work towards the final
+*Plan dated 26/11/2026 (week 10). Grouped residuals and 11a updated 19/12/2026. Section 0 updated 28/12/2026. From now on we work towards the final
 submission, not the weekly lab topics. Deadline: **23:59, Wed 6 January 2027**
 (QM+). Lecturer workspace check: **week 11**.*
 
-## 0. Where we are on 19/12
+## 0. Where we are on 28/12
+
+- **Report:** the latest draft is [Working V5](decision-notes.md#working-v5),
+  built from V4 on 28/12. The narrative is 4 pages, with Figures S1 and S2 and
+  the R code in the appendix. The group still needs to review it.
+- **Report script:** `Reproducible report file.R` in the project root is the
+  V4 version. Replace it with the V5 script once V5 is agreed. The report
+  tells readers to run `analysis.R`, so use that name.
+- **Goals conceded:** modelled in the report and now written up in
+  [decision notes](decision-notes.md#goals-conceded). No separate `06a`.
+- **Full names** are in the report since V4.
+- **Before 6 January:** agree the final version, save the report PDF and
+  source in `reports/`, write the Group Contribution Summary, and choose who
+  uploads each of the two group PDFs.
+
+### Earlier position, 19/12
 
 - The [reproducibility review](decision-notes.md#dec19-review) resolved
   the earlier 05c and grouped residual discrepancies. The 28 numbered
