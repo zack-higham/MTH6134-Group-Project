@@ -1198,6 +1198,31 @@ done here because goals conceded (06a) is Liha's and not yet modelled.
 
 ## Week 12 and report preparation
 
+<a id="three-questions"></a>
+### 07/12/2026 — The three report questions (group)
+
+*Recorded by Zack on 28/12/2026.*
+
+**Decision.** All five of us agreed the three questions on Monday 7 December:
+
+1. **Injury risk.** Which player characteristics are associated with injury
+   risk, and does risk vary between clubs beyond them?
+2. **Ashford's goals.** Is the home advantage about scoring more, conceding
+   less, or both, and how does it depend on opponent strength?
+3. **Ashford's results.** How do venue and opponent strength shift the
+   chances of winning, drawing and losing?
+
+**Why.** We had sufficient data and content to answer each of these.
+
+**Alternatives considered.** We turned down the other questions because there
+was not enough to say about them. The other candidates on our list were:
+
+- what is associated with minutes played (`02`, `05d_minutes`), so the
+  censored model `10b` was not needed for the report
+- whether injury risk differs by playing position (`08a`)
+- whether results are better at home than away against the same opponent.
+  The report uses this comparison as a check within questions 2 and 3.
+
 <a id="working-v3"></a>
 ### 18/12/2026 — Working V3 on Overleaf
 
@@ -1380,7 +1405,9 @@ is still 4 pages. **V5 is a draft for the group to review.**
 - **Choice of questions.** The introduction now gives reasons: the questions
   inform decisions the club controls, allow model selection and need three
   different models. Minutes played was left out because it mainly reflects
-  position. Claude drafted this wording. **Group to confirm it.**
+  position. Claude drafted this wording. The reason recorded when the questions were
+  [agreed on 7 December](#three-questions) was sufficient data and content.
+  **Group to confirm the V5 wording.**
 - **Conclusions.** Now restate the main findings with numbers and list the
   limitations.
 - **Code.** The report script gained about 20 lines that calculate the new

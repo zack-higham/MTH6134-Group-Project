@@ -8,7 +8,10 @@ submission, not the weekly lab topics. Deadline: **23:59, Wed 6 January 2027**
 
 - **Report:** the latest draft is [Working V5](decision-notes.md#working-v5),
   built from V4 on 28/12. The narrative is 4 pages, with Figures S1 and S2 and
-  the R code in the appendix. The group still needs to review it.
+  the R code in the appendix. The group met on 28/12 for a final review and
+  polish of the report.
+- **Questions:** the three questions in section 2 were
+  [agreed by the whole group on 7 December](decision-notes.md#three-questions).
 - **Report script:** `Reproducible report file.R` in the project root is the
   V4 version. Replace it with the V5 script once V5 is agreed. The report
   tells readers to run `analysis.R`, so use that name.
@@ -47,7 +50,7 @@ presentation and code 20 (reproducibility counts here), choice of questions 15,
 exploratory analysis 15.
 **Individual report marks:** analysis 50, feedback reflection 25, AI reflection 25.
 
-## 2. The three questions (proposed 23/11; group to confirm and log in decision-notes)
+## 2. The three questions (proposed 23/11, agreed by the group 07/12)
 
 Selection logic (worth putting in the report's intro, since choice of questions
 is 15 marks): each question is relevant to the client (Ashford United), has
