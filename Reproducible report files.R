@@ -1,4 +1,4 @@
-# Ashford United | test version. Adapted from the group's V7 analysis.
+# Ashford United | Final draft combining V8 and Test V9.
 # Run in the folder containing data/ with the command below.
 # Rscript --vanilla "Reproducible report files.R"
 # Install lme4, MASS, nnet and survival before the first run.
@@ -82,9 +82,8 @@ stopifnot(identical(formula(injury), formula(aic_injury)),
 
 # Check whether the load association varies by age. This was suggested
 # by the observed data, so all intervals condition on the chosen model.
-# Centre age at
-# 25 and load at 3 so the main effects are the age and load odds ratios for a
-# 25-year-old at load 3. The additive model above is kept for comparison.
+# Centre age at 25 and load at 3. The main effects then give the age
+# and load log odds ratios for a 25-year-old at load 3.
 players$age_c <- players$age - 25
 players$load_c <- players$training_load - 3
 injury_add <- glm(injured ~ age_c + load_c + prev_injuries, binomial,
@@ -104,8 +103,8 @@ shape_p <- c(lrt(injury_int, curved)["p"], lrt(injury_int, by_level)["p"],
              lrt(injury_int, by_history)["p"])
 print(shape_p)
 aic_add <- AIC(injury_add); aic_int <- AIC(injury_int)
-# The interaction does not rest on the extreme loads, the youngest players
-# or the club with the most injuries.
+# Check whether the interaction depends on load 1, the youngest players
+# or the club with the highest injury rate.
 robust_p <- c(
   no_load1 = lrt(update(injury_add, data = subset(players, training_load > 1)),
     update(injury_int, data = subset(players, training_load > 1)))["p"],
@@ -116,15 +115,13 @@ robust_p <- c(
     !grepl("^Grantwick", team))))["p"])
 print(list(age_load = age_load_test, load_prev = load_prev_test,
            aic = c(aic_add, aic_int), robust_p = robust_p))
-# Load odds ratio per level at a given age (Wald intervals).
-load_or_at <- function(age) {
-  g <- setNames(numeric(length(coef(injury_int))), names(coef(injury_int)))
-  g["load_c"] <- 1; g["age_c:load_c"] <- age - 25
-  est <- sum(g * coef(injury_int)); se <- sqrt(drop(t(g) %*%
-    vcov(injury_int) %*% g))
-  exp(est + c(0, -1, 1) * qnorm(.975) * se)
+# Profile the load odds ratio after centring age at each target.
+load_or_at <- function(a) {
+  d <- transform(players, age_c = age - a)
+  rr(update(injury_int, data = d), "load_c")
 }
 load_or_ages <- lapply(c(20, 25, 30), load_or_at)
+
 # Risk for one previous injury, load 3 versus 5, at ages 20, 25 and 30.
 risk_grid <- expand.grid(load = c(3, 5), age = c(20, 25, 30))
 risk_fit <- predict(injury_int, data.frame(age_c = risk_grid$age - 25,
@@ -234,6 +231,68 @@ inj_loo_shift <- max(vapply(seq_len(nrow(X)), function(i) {
   max(abs(exp(shifts) - 1))
 }, numeric(1)))
 
+# Extra exploratory checks and all 15 two-way interactions.
+minutes_r2 <- summary(lm(minutes_k ~ position, players))$r.squared
+bmi_r <- cor(players$bmi, players[c("age", "minutes_k", "training_load",
+                                    "prev_injuries", "injured")])
+# Fit each interaction in turn with all six main effects.
+pair_tests <- add1(injury_full, ~ .^2, test = "Chisq")[-1, ]
+pair_p <- setNames(pair_tests[["Pr(>Chi)"]], rownames(pair_tests))
+pair_adjusted <- p.adjust(pair_p, "bonferroni")
+age_load_adj <- pair_adjusted[["age:training_load"]]
+stopifnot(length(pair_p) == 15, sum(pair_adjusted < .05) == 1)
+# Repeat 10-fold CV 20 times, holding the selected formula fixed.
+set.seed(620)
+cv_auc <- mean(replicate(20, {
+  fold <- sample(rep(1:10, length.out = nrow(players)))
+  score <- numeric(nrow(players))
+  for (k in 1:10) score[fold == k] <- predict(update(injury_int,
+    data = players[fold != k, ]), players[fold == k, ])
+  auc(score)
+}))
+minutes_all_r2 <- summary(lm(minutes_k ~ position + age + training_load +
+                             prev_injuries + bmi, players))$r.squared
+bmi_max <- max(abs(bmi_r))
+# Compare the largest club discrepancy with a refitted null distribution.
+club_gap <- function(y, p) {
+  r <- rowsum(y - p, players$team)
+  v <- rowsum(p * (1 - p), players$team)
+  drop(r / sqrt(v))
+}
+club_z <- club_gap(players$injured, risk)
+grantwick_z <- club_z[["Grantwick FC"]]
+set.seed(6134)
+club_max_sim <- replicate(1999L, {
+  y <- rbinom(length(risk), 1, risk)
+  fit <- glm.fit(X, y, family = binomial())
+  stopifnot(fit$converged)
+  max(abs(club_gap(y, fit$fitted.values)))
+})
+club_p <- (1 + sum(club_max_sim >= max(abs(club_z)))) /
+          (1 + length(club_max_sim))
+print(c(minutes_r2, minutes_all_r2, bmi_max, age_load_adj, cv_auc,
+        grantwick_z, club_p))
+
+# Sensitivity to a second interaction. Rebuild the ten bins for each fit.
+extended <- update(injury_int, . ~ . + load_c:prev_injuries)
+ext_prob <- fitted(extended)
+ext_x <- model.matrix(extended)
+ext_target <- check_bins(players$injured, ext_prob)[2]
+set.seed(6134)
+ext_sim <- replicate(1999L, {
+  y <- rbinom(length(ext_prob), 1, ext_prob)
+  f <- glm.fit(ext_x, y, family = binomial())
+  stopifnot(f$converged)
+  check_bins(y, f$fitted.values)[2]
+})
+ext_p <- (1 + sum(ext_sim >= ext_target)) / (1 + length(ext_sim))
+
+alt_risk <- plogis(predict(extended,
+  data.frame(age_c = 5, load_c = c(0, 2), prev_injuries = 1)))
+alt_aic <- AIC(extended)
+print(c(alt_risk, alt_aic, ext_p))
+
+print(sort(club_z))
 # Q2. Equal-length matches, with separate Poisson models for each goal count.
 goal_models <- function(response) {
   linear <- glm(reformulate(c("home_away", "opponent_rank"), response),
@@ -435,6 +494,32 @@ nd <- function(venue, rank) data.frame(
 rank_twelve <- nd(o_home, 12)
 p12 <- predict(ordinal, rank_twelve, type = "probs")
 ordinal_no8 <- update(ordinal, data = no8)
+# Is the spread of goals conceded smaller than under a Poisson model?
+# Keep the match design fixed and refit after each simulation.
+set.seed(6134)
+allow_X <- model.matrix(allowed$fit)
+allow_mu <- fitted(allowed$fit)
+sim_phi <- replicate(9999L, {
+  y <- rpois(length(allow_mu), allow_mu)
+  fit <- glm.fit(allow_X, y, family = poisson())
+  stopifnot(fit$converged)
+  mu <- fit$fitted.values
+  sum((y - mu)^2 / mu) / fit$df.residual
+})
+phi_hits <- sum(sim_phi <= allowed$phi)
+phi_p <- (1 + phi_hits) / (1 + length(sim_phi))
+
+# Compare rank scales and omit each match once.
+ord_log <- update(ordinal, . ~ home_away + log(opponent_rank))
+ord_loo <- vapply(seq_len(nrow(matches)), function(i) {
+  m <- update(ordinal, data = matches[-i, ], Hess = FALSE)
+  stopifnot(m$convergence == 0L)
+  exp(coef(m)[["home_awayAway"]])
+}, numeric(1))
+print(c(pearson = allowed$phi, hits = phi_hits, p = phi_p,
+        raw_AIC = AIC(ordinal), log_AIC = AIC(ord_log),
+        min_OR = min(ord_loo), max_OR = max(ord_loo)))
+
 
 # Refit after sampling whole opponents so both fixtures travel together.
 opponent_rows <- split(seq_len(nrow(matches)), matches$opponent)
@@ -501,7 +586,8 @@ band_summary <- function(venue, band) {
   d <- matches[matches$home_away == venue & as.integer(
     matches$rank_band) == band, ]
   paste0(fmt(mean(d$goals_scored), 2), " / ", fmt(mean(d$goals_conceded), 2),
-         " & ", paste(rev(as.integer(table(d$result))), collapse = "/"))
+         " & ", paste(rev(as.integer(table(d$result))), collapse = "/"),
+         " & ", sum(3 * (d$result == "Win") + (d$result == "Draw")))
 }
 band_row <- function(band) {
   paste(sum(as.integer(matches$rank_band) == band)/2,
@@ -624,17 +710,15 @@ text(1, bin_z[1], paste(bin_obs[1], "observed,", fmt(bin_fit[1], 2),
      pos = 4, col = plot_col[1])
 dev.off()
 
-# Figure S2 highlights the same match on each scale.
-png("figures/supp_goals_influence.png", width = 1560, height = 620,
+# Figure S2. Influence of a single game on the scoring model.
+png("figures/supp_goals_influence.png", width = 1560, height = 560,
     res = 240, pointsize = 14)
-par_report()
-for (measure in c("Leverage", "Cook\x27s distance")) {
-  values <- if (measure == "Leverage") hatvalues(scored$fit) else
-    cooks.distance(scored$fit)
-  plot(values, type = "h", col = plot_col[1 + omit8], lwd = 2,
-       ylim = c(0, 1.15 * max(values)), xlab = "Match number", ylab = measure)
-  text(which(omit8), values[omit8], "8-0", pos = 4, col = plot_col[2])
-}
+par_report(FALSE)
+values <- cooks.distance(scored$fit)
+plot(values, type = "h", col = plot_col[1 + omit8], lwd = 2,
+     ylim = c(0, 1.1 * max(values)), xlab = "Match (order in the data file)",
+     ylab = "Cook\x27s distance")
+text(which(omit8), values[omit8], "8-0", pos = 4, col = plot_col[2])
 dev.off()
 
 # Opponent-bootstrap intervals for the home-minus-away goal gaps in the
@@ -658,6 +742,13 @@ print(list(gap_ci = gap_ci, other_bin_max = other_bin_max,
 
 # Write LaTeX inputs so the figures, tables and text can be regenerated.
 v <- c(
+  AgeLoadBonf = pval(age_load_adj), AucCv = fmt(cv_auc, 2),
+  MinutesAll = pct(minutes_all_r2, 0), MinutesPos = pct(minutes_r2, 0),
+  BmiMax = fmt(bmi_max, 3), AltAic = fmt(alt_aic, 1), AltP = pval(ext_p),
+  AltHigh = pct(alt_risk[2], 0), GrantZ = fmt(grantwick_z, 2),
+  ClubMaxP = pval(club_p), PhiHits = phi_hits, PhiP = fmt(phi_p, 4),
+  PhiPct = pct(phi_hits / length(sim_phi)), OrdLogAic = fmt(AIC(ord_log), 2),
+  OrdLooMin = fmt(min(ord_loo), 2), OrdLooMax = fmt(max(ord_loo), 2),
   ShapeAge = pval(shape_p[1]), ShapeLoad = pval(shape_p[2]),
   ShapeHistory = pval(shape_p[3]), RiskGap = fmt(100 * risk_gap, 1),
   RiskBounds = paste(fmt(100 * risk_ci, 1), collapse = " to "),
