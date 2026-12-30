@@ -213,22 +213,6 @@ switches <- rowSums(excludes_one(leave_one_out[, "low", ],
 print(switches)
 stopifnot(all(switches[names(switches) != "load_age25"] == 0))
 
-# Discrimination: area under the ROC curve, in sample and cross-validated.
-auc <- function(y, score) {
-  r <- rank(score)
-  n1 <- sum(y)
-  (sum(r[y == 1]) - n1 * (n1 + 1) / 2) / (n1 * (length(y) - n1))
-}
-auc_sample <- auc(players$injured, fitted(injury))
-set.seed(620)
-auc_cv <- mean(replicate(20, {
-  fold <- sample(rep(1:10, length.out = nrow(players)))
-  score <- numeric(nrow(players))
-  for (k in 1:10) score[fold == k] <- predict(update(injury,
-    data = players[fold != k, ]), players[fold == k, ])
-  auc(players$injured, score)
-}))
-
 # Calibration: observed and predicted injuries in groups of similar risk.
 risk_groups <- function(y, p, k) {
   r <- rank(p, ties.method = "first")
@@ -284,8 +268,9 @@ goal_models <- function(response) {
     logged_venue = rr(logged, "home_awayAway"),
     interaction = lrt(linear, update(linear, . ~ home_away *
       opponent_rank))[["p"]],
-    venue_test = lrt(update(linear, . ~ . - home_away), linear)[["p"]],
-    rank_test = lrt(update(linear, . ~ . - opponent_rank), linear)[["p"]],
+    venue_test = lrt(update(linear, . ~ . - home_away), linear),
+    rank_test = lrt(update(linear, . ~ . - opponent_rank), linear),
+
     phi = sum(residuals(linear, type = "pearson")^2) / df.residual(linear),
     cook = cooks.distance(linear),
     venue = rr(linear, "home_awayAway"), rank = rr(linear, "opponent_rank"))
@@ -334,19 +319,13 @@ paired_rate <- function(d, response) {
   c(goals["Away"] / goals["Home"], b$conf.int / (1 - b$conf.int))
 }
 
-# Random opponent effect. lme4 reports this likelihood on another scale from
-# glm, so integrate it directly for the test (halved, as variance >= 0).
+# Check how much variation remains among opponents after allowing for rank.
+# The random intercept is shared by the two matches with each opponent.
 glmm_scored <- lme4::glmer(goals_scored ~ home_away + opponent_rank +
-  (1 | opponent), family = poisson, data = matches, nAGQ = 25)
+  (1 | opponent), family = poisson, data = matches)
 glmm_allowed <- update(glmm_scored, goals_conceded ~ .)
-sigma_hat <- sqrt(as.numeric(lme4::VarCorr(glmm_scored)$opponent))
-eta <- drop(model.matrix(scored$fit) %*% lme4::fixef(glmm_scored))
-ll_glmm <- sum(sapply(split(seq_len(nrow(matches)), matches$opponent),
-  function(i) log(integrate(function(u) sapply(u, function(uu)
-    prod(dpois(matches$goals_scored[i], exp(eta[i] + uu))) *
-      dnorm(uu, 0, sigma_hat)), -Inf, Inf)$value)))
-glmm_p <- 0.5 * pchisq(max(0, 2 * (ll_glmm - as.numeric(logLik(
-  scored$fit)))), 1, lower.tail = FALSE)
+score_glmm_var <- as.numeric(lme4::VarCorr(glmm_scored)$opponent)
+
 allow_glmm_var <- as.numeric(lme4::VarCorr(glmm_allowed)$opponent)
 stopifnot(allow_glmm_var < 1e-6)
 
@@ -383,26 +362,14 @@ ordinal_log <- update(ordinal, . ~ home_away + log(opponent_rank))
 nominal <- nnet::multinom(result ~ home_away + opponent_rank, matches,
   trace = FALSE)
 
-# Proportional odds: likelihood-ratio test against a cumulative logit model
-# with separate venue and rank slopes at each cut-off (2 more parameters).
-po_x <- cbind(matches$home_away == "Away", matches$opponent_rank)
-po_y <- as.integer(matches$result)
-po_nll <- function(t) {
-  f1 <- plogis(t[1] - po_x %*% t[3:4])
-  f2 <- plogis(t[2] - po_x %*% t[5:6])
-  pr <- cbind(f1, f2 - f1, 1 - f2)
-  if (any(pr <= 0)) return(1e10)
-  -sum(log(pr[cbind(seq_along(po_y), po_y)]))
-}
-po_fit <- optim(c(ordinal$zeta, coef(ordinal), coef(ordinal)), po_nll,
-  method = "BFGS", control = list(maxit = 5000, reltol = 1e-12))
-stopifnot(po_fit$convergence == 0)
-po_lr <- 2 * (-po_fit$value - as.numeric(logLik(ordinal)))
-po_p <- pchisq(po_lr, 2, lower.tail = FALSE)
-# Separate binary models at the two cut-offs, for the ratios themselves.
-cut_or <- vapply(c("Draw", "Win"), function(at) exp(coef(glm(I(result >= at) ~
-  home_away + opponent_rank, binomial, matches))[["home_awayAway"]]),
-  numeric(1))
+# Compare adjusted slopes at the two thresholds of the ordered outcome.
+# Draw or better means avoiding defeat. Win means beating the opponent.
+splits <- lapply(c("Draw", "Win"), function(at)
+  glm(I(result >= at) ~ home_away + opponent_rank, binomial, matches))
+cut_ratios <- function(term) vapply(splits, function(f)
+  exp(coef(f)[[term]]), numeric(1))
+cut_or <- cut_ratios("home_awayAway")
+cut_rank <- cut_ratios("opponent_rank")
 
 # Fit: Pearson statistic in six venue-by-rank groups. Expected counts are
 # small, so compare it with seasons simulated from the model and refitted.
@@ -687,7 +654,8 @@ v <- c(
   RiskThirtyHigh = risk_text(risk_at(injury, 30, 5)),
   RiskThirtyAlt = risk_text(risk_at(injury_alt, 30, 5)),
   LoadOneN = sum(players$training_load == 1), OlderHeavyN = older_heavy,
-  AucSample = fmt(auc_sample, 2), AucCv = fmt(auc_cv, 2),
+  AgeLoadStat = fmt(lrt(injury_add, injury)["stat"], 2),
+  LoadHistoryStat = fmt(load_history_test["stat"], 2),
   LowBinObs = deciles[1, "observed"], LowBinN = deciles[1, "n"],
   LowBinFit = fmt(deciles[1, "expected"], 1),
   CalFive = pval(cal_p[1]), CalTen = pval(cal_p[2]),
@@ -708,9 +676,10 @@ v <- c(
   ContrastInterval = paste0("$", fmt(gap_ci[1, "contrast"], 2), "$ to ",
     fmt(gap_ci[2, "contrast"], 2)),
   ResidCor = fmt(resid_cor, 2),
-  ScoreVenueP = pval(scored$venue_test), ScoreRankP = pval(scored$rank_test),
-  AllowVenueP = fmt(allowed$venue_test, 4),
-  AllowRankP = pval(allowed$rank_test),
+  ScoreVenueP = pval(scored$venue_test["p"]),
+  ScoreRankP = pval(scored$rank_test["p"]),
+  AllowVenueP = fmt(allowed$venue_test["p"], 4),
+  AllowRankP = pval(allowed$rank_test["p"]),
   ScoreInteraction = pval(scored$interaction),
   AllowInteraction = pval(allowed$interaction),
   ScoreAIC = fmt(scored$aic[1], 1), ScoreLogAIC = fmt(scored$aic[2], 1),
@@ -734,7 +703,14 @@ v <- c(
   QuasiAllowed = ratio_text(q_rr),
   ScoreCook = fmt(max(scored$cook), 2),
   NextScoreCook = fmt(sort(scored$cook, decreasing = TRUE)[2], 2),
-  ScoreGlmmVar = fmt(sigma_hat^2, 2), ScoreGlmmP = pval(glmm_p),
+  ScoreGlmmVar = fmt(score_glmm_var, 2),
+  AllowGlmmVar = fmt(allow_glmm_var, 2),
+  ScoreVenueStat = fmt(scored$venue_test["stat"], 2),
+  ScoreRankStat = fmt(scored$rank_test["stat"], 2),
+  AllowVenueStat = fmt(allowed$venue_test["stat"], 2),
+  AllowRankStat = fmt(allowed$rank_test["stat"], 2),
+  OrdVenueStat = fmt(ordinal_venue["stat"], 2),
+  OrdRankStat = fmt(ordinal_rank["stat"], 2),
   # Question 3
   OrdVenueP = pval(ordinal_venue["p"]), OrdRankP = pval(ordinal_rank["p"]),
   OrdInteraction = pval(ordinal_inter["p"]),
@@ -742,7 +718,8 @@ v <- c(
   MultAic = fmt(AIC(nominal), 1),
   OrdVenue = ratio_text(rr(ordinal, "home_awayAway")),
   OrdRank = ratio_text(rr(ordinal, "opponent_rank")),
-  PoP = pval(po_p), CutAvoid = fmt(cut_or[1], 2),
+  CutAvoid = fmt(cut_or[1], 2), AvoidRank = fmt(cut_rank[1], 2),
+  WinRank = fmt(cut_rank[2], 2),
   CutWin = fmt(cut_or[2], 2), DrawN = sum(matches$result == "Draw"),
   chance_text, HomeWinShort = chance_short(5), AwayWinShort = chance_short(6),
   WinGap = fmt(100 * (p12[1, "Win"] - p12[2, "Win"]), 0),
