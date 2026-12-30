@@ -126,13 +126,14 @@ band_row <- function(band) paste(sum(as.integer(matches$rank_band) == band) /
 injury_full <- glm(injured ~ position + age_c + minutes_k + load_c +
   prev_injuries + bmi, family = binomial, data = players)
 injury_add <- injury_full
-dropped <- data.frame(term = character(), p = numeric())
+dropped <- data.frame(term = character(), stat = numeric(), df = numeric(),
+  p = numeric())
 repeat {
   tests <- drop1(injury_add, test = "Chisq")[-1, , drop = FALSE]
   k <- which.max(tests[["Pr(>Chi)"]])
   if (tests[["Pr(>Chi)"]][k] <= .05) break
   dropped[nrow(dropped) + 1L, ] <- list(rownames(tests)[k],
-    tests[["Pr(>Chi)"]][k])
+    tests[["LRT"]][k], tests[["Df"]][k], tests[["Pr(>Chi)"]][k])
   injury_add <- update(injury_add, paste(". ~ . -", rownames(tests)[k]))
 }
 aic_choice <- step(injury_full, direction = "backward", trace = 0)
@@ -370,6 +371,23 @@ cut_ratios <- function(term) vapply(splits, function(f)
   exp(coef(f)[[term]]), numeric(1))
 cut_or <- cut_ratios("home_awayAway")
 cut_rank <- cut_ratios("opponent_rank")
+# Proportional odds test: likelihood ratio against a cumulative logit model
+# with separate venue and rank slopes at each cut-off (2 more parameters).
+# (polr and multinom are not nested, so they cannot be compared this way.)
+po_x <- cbind(matches$home_away == "Away", matches$opponent_rank)
+po_y <- as.integer(matches$result)
+po_nll <- function(t) {
+  f1 <- plogis(t[1] - po_x %*% t[3:4])
+  f2 <- plogis(t[2] - po_x %*% t[5:6])
+  pr <- cbind(f1, f2 - f1, 1 - f2)
+  if (any(pr <= 0)) return(1e10)
+  -sum(log(pr[cbind(seq_along(po_y), po_y)]))
+}
+po_fit <- optim(c(ordinal$zeta, coef(ordinal), coef(ordinal)), po_nll,
+  method = "BFGS", control = list(maxit = 5000, reltol = 1e-12))
+stopifnot(po_fit$convergence == 0)
+po_lr <- 2 * (-po_fit$value - as.numeric(logLik(ordinal)))
+po_p <- pchisq(po_lr, 2, lower.tail = FALSE)
 
 # Fit: Pearson statistic in six venue-by-rank groups. Expected counts are
 # small, so compare it with seasons simulated from the model and refitted.
@@ -589,13 +607,44 @@ text(1.1, deciles[1, "z"], paste(deciles[1, "observed"], "observed,",
   fmt(deciles[1, "expected"], 1), "predicted"), pos = 4, col = palette[1])
 dev.off()
 
-# Figure S2: influence of each match on the scoring model.
-open_png("supp_goals_influence.png", 5.2, 2, 1, c(2.5, 2.9, .4, .4))
-plot(scored$cook, type = "h", lwd = 2, col = palette[1 + omit8],
-  ylim = c(0, .75), xlab = "Match (order in the data file)", ylab = "")
-mtext("Influence (Cook)", 2, line = 1.9, las = 0, col = ink)
-text(which(omit8), scored$cook[omit8], "8-0 home win", pos = 4,
+# Figure S2: residual checks for both goal models, and influence on scoring.
+# Randomised quantile residuals (Dunn and Smyth) are exactly normal if a
+# Poisson model is right, so a normal Q-Q plot can judge them even for
+# small counts. They use their own seed, restored afterwards.
+quantile_resid <- function(fit) {
+  y <- fit$y
+  mu <- fitted(fit)
+  qnorm(runif(length(y), ppois(y - 1, mu), ppois(y, mu)))
+}
+saved_seed <- .Random.seed
+set.seed(46)
+qres <- list(scored = quantile_resid(scored$fit),
+  allowed = quantile_resid(allowed$fit))
+assign(".Random.seed", saved_seed, envir = globalenv())
+qres_sw <- sapply(qres, function(r) shapiro.test(r)$p.value)
+print(qres_sw)
+open_png("supp_goals_influence.png", 6.69, 2, 3, c(2.5, 2.9, 1.5, .4))
+plot(fitted(scored$fit), residuals(scored$fit), pch = 1, col = palette[1],
+  xlim = range(fitted(scored$fit), fitted(allowed$fit)), ylim = c(-2.5, 4),
+  xlab = "Fitted goals per match", ylab = "", main = "(a) Residuals")
+points(fitted(allowed$fit), residuals(allowed$fit), pch = 2,
   col = palette[2])
+abline(h = 0, col = "grey55")
+mtext("Deviance residual", 2, line = 1.9, las = 0, col = ink)
+legend("topleft", c("Scored", "Conceded"), pch = 1:2, col = palette[1:2],
+  bty = "n")
+qq <- lapply(qres, qqnorm, plot.it = FALSE)
+plot(qq$scored, pch = 1, col = palette[1], xlim = c(-2.5, 2.5),
+  ylim = c(-3, 3), xlab = "Normal quantile", ylab = "",
+  main = "(b) Normal Q-Q")
+points(qq$allowed, pch = 2, col = palette[2])
+abline(0, 1, col = "grey55")
+mtext("Quantile residual", 2, line = 1.9, las = 0, col = ink)
+plot(scored$cook, type = "h", lwd = 2, col = palette[1 + omit8],
+  ylim = c(0, .75), xlab = "Match (order in data)", ylab = "",
+  main = "(c) Influence, scored")
+mtext("Cook's distance", 2, line = 1.9, las = 0, col = ink)
+text(which(omit8), scored$cook[omit8], "8-0", pos = 4, col = palette[2])
 dev.off()
 
 # ---- Values used in the report -------------------------------------------
@@ -637,6 +686,8 @@ v <- c(
   # Question 1
   InjuryDropP = paste(vapply(dropped$p, pval, character(1)),
     collapse = ", "),
+  InjuryDropStat = paste(c(fmt(dropped$stat[1], 3), fmt(dropped$stat[2:3],
+    2)), collapse = ", "),
   AicFull = fmt(AIC(injury_full), 1), AicAdd = fmt(AIC(injury_add), 1),
   AicInt = fmt(AIC(injury), 1), AicAlt = fmt(AIC(injury_alt), 1),
   AgeLoadBonf = pval(pair_adjusted[["age_c:load_c"]]),
@@ -720,7 +771,10 @@ v <- c(
   OrdRank = ratio_text(rr(ordinal, "opponent_rank")),
   CutAvoid = fmt(cut_or[1], 2), AvoidRank = fmt(cut_rank[1], 2),
   WinRank = fmt(cut_rank[2], 2),
-  CutWin = fmt(cut_or[2], 2), DrawN = sum(matches$result == "Draw"),
+  CutWin = fmt(cut_or[2], 2), PoLr = fmt(po_lr, 2), PoP = pval(po_p),
+  QresSwScored = pval(qres_sw[["scored"]]),
+  QresSwAllowed = pval(qres_sw[["allowed"]]),
+  DrawN = sum(matches$result == "Draw"),
   chance_text, HomeWinShort = chance_short(5), AwayWinShort = chance_short(6),
   WinGap = fmt(100 * (p12[1, "Win"] - p12[2, "Win"]), 0),
   WinGapInterval = paste(fmt(100 * win_gap_ci, 0), collapse = " to "),
